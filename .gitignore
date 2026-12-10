@@ -24,9 +24,8 @@ Thumbs.db
 # Environment overrides
 .env
 
-# Frontend dependencies and build output
+# Frontend dependencies (keep compiled frontend/dist for Python-only hosts like Render)
 frontend/node_modules/
-frontend/dist/
 
 # Android Gradle cache, local SDK path, and build outputs
 android_app/.gradle/

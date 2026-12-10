@@ -29,7 +29,11 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins(self) -> list[str]:
-        return [origin.strip() for origin in self.allowed_origins_raw.split(",") if origin.strip()]
+        origins = [origin.strip() for origin in self.allowed_origins_raw.split(",") if origin.strip()]
+        render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+        if render_url and render_url not in origins:
+            origins.append(render_url)
+        return origins
 
     @property
     def research_dir(self) -> Path:
