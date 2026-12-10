@@ -2,51 +2,59 @@ package com.anastosense.app;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.net.http.SslError;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.KeyEvent;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
+import android.webkit.SslErrorHandler;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ScrollView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
 
-    private static final String PREFS_NAME = "anastosense_prefs";
-    private static final String KEY_SERVER_URL = "last_server_url";
+    private static final String PRODUCTION_URL = BuildConfig.PRODUCTION_URL;
+    private static final Uri PRODUCTION_URI = Uri.parse(PRODUCTION_URL);
 
     private WebView webView;
-    private ScrollView connectPanel;
-    private EditText serverUrlInput;
-    private TextView statusText;
-    private Button connectBtn;
-    private Button retryBtn;
-    private Button serverMenuBtn;
+    private LinearLayout loadingPanel;
+    private LinearLayout errorPanel;
+    private TextView loadingStatusText;
+    private TextView errorMessageText;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private Uri activeServerUri;
-    private boolean checkingConnection = false;
+    private final Runnable coldStartMessageRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (connecting && loadingPanel.getVisibility() == View.VISIBLE) {
+                loadingStatusText.setText(R.string.waking_status);
+            }
+        }
+    };
+
+    private boolean connecting = false;
+    private boolean pageLoadedOnce = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -55,43 +63,16 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         webView = findViewById(R.id.webView);
-        connectPanel = findViewById(R.id.connectPanel);
-        serverUrlInput = findViewById(R.id.serverUrlInput);
-        statusText = findViewById(R.id.statusText);
-        connectBtn = findViewById(R.id.connectBtn);
-        retryBtn = findViewById(R.id.retryBtn);
-        serverMenuBtn = findViewById(R.id.serverMenuBtn);
-        Button presetWifiBtn = findViewById(R.id.presetWifiBtn);
-        Button presetEmulatorBtn = findViewById(R.id.presetEmulatorBtn);
+        loadingPanel = findViewById(R.id.loadingPanel);
+        errorPanel = findViewById(R.id.errorPanel);
+        loadingStatusText = findViewById(R.id.loadingStatusText);
+        errorMessageText = findViewById(R.id.errorMessageText);
+        Button retryBtn = findViewById(R.id.retryBtn);
 
         configureWebView();
+        retryBtn.setOnClickListener(v -> connectAndLoad());
 
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String savedUrl = prefs.getString(KEY_SERVER_URL, "");
-        String initialUrl = (savedUrl != null && !savedUrl.isEmpty())
-                ? savedUrl
-                : BuildConfig.DEFAULT_SERVER_URL;
-        serverUrlInput.setText(initialUrl);
-
-        connectBtn.setOnClickListener(v -> attemptConnect(serverUrlInput.getText().toString()));
-        retryBtn.setOnClickListener(v -> attemptConnect(serverUrlInput.getText().toString()));
-        presetWifiBtn.setOnClickListener(v -> serverUrlInput.setText(BuildConfig.DEFAULT_SERVER_URL));
-        presetEmulatorBtn.setOnClickListener(v -> serverUrlInput.setText("http://10.0.2.2:8000"));
-        serverMenuBtn.setOnClickListener(v -> showServerDialog());
-
-        serverUrlInput.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_GO
-                    || (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
-                attemptConnect(serverUrlInput.getText().toString());
-                return true;
-            }
-            return false;
-        });
-
-        // Auto-reconnect on subsequent launches if a working server was previously saved
-        if (savedUrl != null && !savedUrl.isEmpty()) {
-            attemptConnect(savedUrl);
-        }
+        connectAndLoad();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -106,11 +87,20 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
 
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                if (newProgress >= 85 && loadingPanel.getVisibility() == View.VISIBLE && pageLoadedOnce) {
+                    showWebView();
+                }
+            }
+        });
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri target = request.getUrl();
-                if (isSameServerOrigin(target)) {
+                if (isSameProductionOrigin(target)) {
                     return false;
                 }
                 openExternalBrowser(target);
@@ -118,159 +108,156 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    String desc = error != null && error.getDescription() != null
-                            ? error.getDescription().toString()
-                            : "Unable to reach server";
-                    showConnectionScreen("Connection lost: " + desc, true);
+            public void onPageFinished(WebView view, String url) {
+                if (errorPanel.getVisibility() != View.VISIBLE) {
+                    pageLoadedOnce = true;
+                    showWebView();
                 }
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame()) {
+                    String detail = (error != null && error.getDescription() != null)
+                            ? error.getDescription().toString()
+                            : "Unable to reach AnastoSense over HTTPS.";
+                    showErrorScreen("Could not load AnastoSense (" + detail + "). Please check your internet connection and tap Retry.");
+                }
+            }
+
+            @Override
+            public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                handler.cancel();
+                showErrorScreen("Secure HTTPS verification failed. Connection stopped for safety.");
             }
         });
     }
 
-    private String normalizeUrl(String raw) {
-        String trimmed = raw == null ? "" : raw.trim();
-        if (trimmed.isEmpty()) {
-            return "";
-        }
-        if (!trimmed.toLowerCase(Locale.US).startsWith("http://")
-                && !trimmed.toLowerCase(Locale.US).startsWith("https://")) {
-            trimmed = "https://" + trimmed;
-        }
-        while (trimmed.endsWith("/")) {
-            trimmed = trimmed.substring(0, trimmed.length() - 1);
-        }
-        return trimmed;
-    }
-
-    private void attemptConnect(String rawInput) {
-        if (checkingConnection) {
+    private void connectAndLoad() {
+        if (connecting) {
             return;
         }
-        String normalized = normalizeUrl(rawInput);
-        if (normalized.isEmpty()) {
-            showStatus("Please enter the AnastoSense server URL (for example http://10.141.116.218:8000).");
+        if (!hasNetworkConnectivity()) {
+            showErrorScreen("No active Wi-Fi or mobile data connection detected. Turn on internet access and tap Retry.");
             return;
         }
 
-        Uri parsed = Uri.parse(normalized);
-        if (parsed.getHost() == null || parsed.getHost().isEmpty()) {
-            showStatus("Invalid server URL. Expected format: http://<laptop-ip>:8000");
-            return;
-        }
-
-        checkingConnection = true;
-        connectBtn.setEnabled(false);
-        retryBtn.setVisibility(View.GONE);
-        showStatus("Checking server health at " + normalized + "/health ...");
+        connecting = true;
+        showLoadingScreen(getString(R.string.connecting_status));
+        mainHandler.removeCallbacks(coldStartMessageRunnable);
+        mainHandler.postDelayed(coldStartMessageRunnable, 4000);
 
         executor.execute(() -> {
             String failure = null;
-            HttpURLConnection conn = null;
-            try {
-                URL healthUrl = new URL(normalized + "/health");
-                conn = (HttpURLConnection) healthUrl.openConnection();
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
-                conn.setRequestMethod("GET");
-                int code = conn.getResponseCode();
-                if (code != 200) {
-                    failure = "Server responded with HTTP " + code + ". Ensure AnastoSense FastAPI is running.";
-                } else {
-                    StringBuilder body = new StringBuilder();
-                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            body.append(line);
+            int attempts = 0;
+            while (attempts < 2) {
+                attempts++;
+                HttpURLConnection conn = null;
+                try {
+                    URL healthUrl = new URL(PRODUCTION_URL + "/health");
+                    conn = (HttpURLConnection) healthUrl.openConnection();
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(35000);
+                    conn.setRequestMethod("GET");
+                    int code = conn.getResponseCode();
+                    if (code == 200) {
+                        StringBuilder body = new StringBuilder();
+                        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+                            String line;
+                            while ((line = reader.readLine()) != null) {
+                                body.append(line);
+                            }
                         }
+                        if (body.toString().contains("anastosense")) {
+                            failure = null;
+                            break;
+                        }
+                        failure = "Cloud endpoint responded unexpectedly. Tap Retry in a moment.";
+                    } else if (code >= 500 && attempts == 1) {
+                        // Allow one quick retry during Render cold start wake-up
+                        failure = "Service responded with HTTP " + code + ".";
+                        try {
+                            Thread.sleep(2500);
+                        } catch (InterruptedException ignored) {
+                            break;
+                        }
+                        continue;
+                    } else {
+                        failure = "AnastoSense service returned HTTP " + code + ". Please tap Retry shortly.";
                     }
-                    if (!body.toString().contains("anastosense")) {
-                        failure = "Endpoint responded, but it does not look like AnastoSense.";
+                    break;
+                } catch (Exception ex) {
+                    if (attempts == 1) {
+                        failure = "Unable to reach AnastoSense (" + ex.getClass().getSimpleName() + ").";
+                        try {
+                            Thread.sleep(2000);
+                        } catch (InterruptedException ignored) {
+                            break;
+                        }
+                        continue;
                     }
-                }
-            } catch (Exception ex) {
-                failure = "Cannot reach " + normalized
-                        + " (" + ex.getClass().getSimpleName() + "). "
-                        + "Ensure START_MOBILE_DEMO.bat is running and both devices share the same Wi-Fi network.";
-            } finally {
-                if (conn != null) {
-                    conn.disconnect();
+                    failure = "Unable to reach AnastoSense cloud service right now (" + ex.getClass().getSimpleName()
+                            + "). Check Wi-Fi or mobile data and tap Retry.";
+                } finally {
+                    if (conn != null) {
+                        conn.disconnect();
+                    }
                 }
             }
 
-            final String errorMsg = failure;
+            final String finalFailure = failure;
             mainHandler.post(() -> {
-                checkingConnection = false;
-                connectBtn.setEnabled(true);
-                if (errorMsg == null) {
-                    activeServerUri = Uri.parse(normalized);
-                    getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                            .edit()
-                            .putString(KEY_SERVER_URL, normalized)
-                            .apply();
-                    showWebApp(normalized + "/");
+                connecting = false;
+                mainHandler.removeCallbacks(coldStartMessageRunnable);
+                if (finalFailure == null) {
+                    webView.loadUrl(PRODUCTION_URL + "/");
                 } else {
-                    showConnectionScreen(errorMsg, true);
+                    showErrorScreen(finalFailure);
                 }
             });
         });
     }
 
-    private void showWebApp(String url) {
-        statusText.setVisibility(View.GONE);
-        connectPanel.setVisibility(View.GONE);
-        webView.setVisibility(View.VISIBLE);
-        serverMenuBtn.setVisibility(View.VISIBLE);
-        webView.loadUrl(url);
+    private boolean hasNetworkConnectivity() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) {
+            return true;
+        }
+        Network active = cm.getActiveNetwork();
+        if (active == null) {
+            return false;
+        }
+        NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
-    private void showConnectionScreen(String message, boolean showRetry) {
+    private void showLoadingScreen(String message) {
+        errorPanel.setVisibility(View.GONE);
         webView.setVisibility(View.GONE);
-        serverMenuBtn.setVisibility(View.GONE);
-        connectPanel.setVisibility(View.VISIBLE);
-        retryBtn.setVisibility(showRetry ? View.VISIBLE : View.GONE);
-        showStatus(message);
+        loadingStatusText.setText(message);
+        loadingPanel.setVisibility(View.VISIBLE);
     }
 
-    private void showStatus(String msg) {
-        statusText.setText(msg);
-        statusText.setVisibility(View.VISIBLE);
+    private void showWebView() {
+        loadingPanel.setVisibility(View.GONE);
+        errorPanel.setVisibility(View.GONE);
+        webView.setVisibility(View.VISIBLE);
     }
 
-    private void showServerDialog() {
-        String current = activeServerUri != null ? activeServerUri.toString() : serverUrlInput.getText().toString();
-        new AlertDialog.Builder(this)
-                .setTitle("AnastoSense Server")
-                .setMessage("Connected server:\n" + current)
-                .setPositiveButton("Reconnect", (d, w) -> attemptConnect(current))
-                .setNeutralButton("Change Server", (d, w) -> showConnectionScreen("Enter a different server URL or tap Retry.", true))
-                .setNegativeButton("Cancel", null)
-                .show();
+    private void showErrorScreen(String message) {
+        loadingPanel.setVisibility(View.GONE);
+        webView.setVisibility(View.GONE);
+        errorMessageText.setText(message);
+        errorPanel.setVisibility(View.VISIBLE);
     }
 
-    private boolean isSameServerOrigin(Uri target) {
-        if (activeServerUri == null || target == null) {
+    private boolean isSameProductionOrigin(Uri target) {
+        if (target == null || target.getScheme() == null || target.getHost() == null) {
             return false;
         }
-        String s1 = activeServerUri.getScheme();
-        String s2 = target.getScheme();
-        String h1 = activeServerUri.getHost();
-        String h2 = target.getHost();
-        if (s1 == null || s2 == null || h1 == null || h2 == null) {
-            return false;
-        }
-        int p1 = effectivePort(activeServerUri);
-        int p2 = effectivePort(target);
-        return s1.equalsIgnoreCase(s2) && h1.equalsIgnoreCase(h2) && p1 == p2;
-    }
-
-    private int effectivePort(Uri uri) {
-        int port = uri.getPort();
-        if (port != -1) {
-            return port;
-        }
-        return "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
+        return "https".equalsIgnoreCase(target.getScheme())
+                && PRODUCTION_URI.getHost() != null
+                && PRODUCTION_URI.getHost().equalsIgnoreCase(target.getHost());
     }
 
     private void openExternalBrowser(Uri uri) {
@@ -282,18 +269,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView.getVisibility() == View.VISIBLE) {
-            if (webView.canGoBack()) {
-                webView.goBack();
-                return;
-            }
-            new AlertDialog.Builder(this)
-                    .setTitle("AnastoSense")
-                    .setMessage("Return to server setup or exit app?")
-                    .setPositiveButton("Exit", (d, w) -> finish())
-                    .setNeutralButton("Change Server", (d, w) -> showConnectionScreen("Server connection paused.", true))
-                    .setNegativeButton("Stay", null)
-                    .show();
+        if (webView.getVisibility() == View.VISIBLE && webView.canGoBack()) {
+            webView.goBack();
             return;
         }
         super.onBackPressed();
@@ -301,6 +278,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null);
         executor.shutdownNow();
         super.onDestroy();
     }

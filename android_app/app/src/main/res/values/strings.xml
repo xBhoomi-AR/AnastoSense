@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AnastoSense</string>
-    <string name="app_subtitle">Team EUREKA · Software Research Prototype</string>
+    <string name="app_subtitle">Team EUREKA · Perioperative Surveillance</string>
     <string name="disclaimer">Research prototype · Not for clinical use. Fictional and synthetic data only.</string>
-    <string name="server_hint">https://anastosense.example.com</string>
-    <string name="connect_label">Connect to Server</string>
+    <string name="connecting_status">Connecting to AnastoSense…</string>
+    <string name="waking_status">Starting cloud workspace (first launch may take up to 45 seconds)…</string>
+    <string name="error_title">Unable to Connect</string>
     <string name="retry_label">Retry</string>
 </resources>

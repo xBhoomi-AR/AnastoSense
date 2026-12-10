@@ -11,179 +11,135 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <!-- Discreet server action chip visible only when connected -->
-    <Button
-        android:id="@+id/serverMenuBtn"
-        android:layout_width="wrap_content"
-        android:layout_height="30dp"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="14dp"
-        android:alpha="0.88"
-        android:background="@drawable/chip_bg"
-        android:minHeight="0dp"
-        android:minWidth="0dp"
-        android:paddingLeft="10dp"
-        android:paddingRight="10dp"
-        android:text="Server"
-        android:textAllCaps="false"
-        android:textColor="#1C756F"
-        android:textSize="11sp"
-        android:visibility="gone" />
-
-    <!-- Minimal native connection screen -->
-    <ScrollView
-        android:id="@+id/connectPanel"
+    <!-- Branded Splash / Cold-Start Loading Overlay -->
+    <LinearLayout
+        android:id="@+id/loadingPanel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:background="#FAF9F6"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
+            android:background="@drawable/card_bg"
+            android:gravity="center_horizontal"
+            android:maxWidth="400dp"
             android:orientation="vertical"
             android:padding="24dp">
 
-            <LinearLayout
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="#142536"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/app_subtitle"
+                android:textColor="#1C756F"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/loadingSpinner"
+                style="?android:attr/progressBarStyle"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="20dp"
+                android:indeterminateTint="#1C756F" />
+
+            <TextView
+                android:id="@+id/loadingStatusText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/card_bg"
-                android:maxWidth="440dp"
-                android:orientation="vertical"
-                android:padding="22dp">
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:text="@string/connecting_status"
+                android:textColor="#334155"
+                android:textSize="13sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/app_name"
-                    android:textColor="#142536"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/app_subtitle"
-                    android:textColor="#1C756F"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Enter the HTTPS URL of your deployed AnastoSense server (or local demonstration URL in debug builds)."
-                    android:textColor="#637380"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="Server URL"
-                    android:textColor="#142536"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/serverUrlInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/input_bg"
-                    android:hint="@string/server_hint"
-                    android:imeOptions="actionGo"
-                    android:inputType="textUri"
-                    android:padding="12dp"
-                    android:singleLine="true"
-                    android:textColor="#142536"
-                    android:textSize="14sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal"
-                    android:visibility="gone">
-
-                    <Button
-                        android:id="@+id/presetWifiBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/chip_bg"
-                        android:text="HTTPS Default"
-                        android:textAllCaps="false"
-                        android:textColor="#1C756F"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/presetEmulatorBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/chip_bg"
-                        android:text="Emulator (10.0.2.2)"
-                        android:textAllCaps="false"
-                        android:textColor="#1C756F"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/statusText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="#F3F7F6"
-                    android:padding="10dp"
-                    android:textColor="#142536"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/connectBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/btn_primary_bg"
-                        android:text="@string/connect_label"
-                        android:textAllCaps="false"
-                        android:textColor="#FFFFFF"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/retryBtn"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/chip_bg"
-                        android:paddingLeft="14dp"
-                        android:paddingRight="14dp"
-                        android:text="@string/retry_label"
-                        android:textAllCaps="false"
-                        android:textColor="#142536"
-                        android:textSize="13sp"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/disclaimer"
-                    android:textColor="#637380"
-                    android:textSize="11sp" />
-            </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="@string/disclaimer"
+                android:textColor="#637380"
+                android:textSize="11sp" />
         </LinearLayout>
-    </ScrollView>
+    </LinearLayout>
+
+    <!-- Simple Connection Error Overlay with Retry -->
+    <LinearLayout
+        android:id="@+id/errorPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FAF9F6"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_bg"
+            android:maxWidth="400dp"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="#142536"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/error_title"
+                android:textColor="#991B1B"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/errorMessageText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="#475569"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/retryBtn"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/btn_primary_bg"
+                android:text="@string/retry_label"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/disclaimer"
+                android:textColor="#637380"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
 </FrameLayout>
