@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0.0",
+  "hub_title": "Prevention — Evidence & Innovation Hub",
+  "tagline": "Optimise. Protect. Support Healing.",
+  "scope_notice": "Educational and research exploration only. No patient questionnaires, operative checklists, treatment recommendations, surgical instructions, risk calculators, or diagnostic alerts.",
+  "phases": [
+    {
+      "phase_id": "preoperative",
+      "title": "Preoperative Optimisation",
+      "subtitle": "Preparing tissue reserve, metabolic balance, and microbial ecology before surgery",
+      "summary": "Explores nutritional screening, metabolic/oxygenation research, and gut microbiome dynamics studied prior to colorectal anastomosis.",
+      "svg_id": "phase-preop",
+      "topic_ids": ["preop-nutrition", "preop-metabolic", "preop-microbiome"]
+    },
+    {
+      "phase_id": "intraoperative",
+      "title": "Intraoperative Protection",
+      "subtitle": "Preserving perfusion, evaluating mechanical reinforcement, and emerging biomaterials",
+      "summary": "Examines fluorescence perfusion imaging concepts, heterogeneous sealant/patch literature, and investigational wet-tissue hydrogels.",
+      "svg_id": "phase-intraop",
+      "topic_ids": ["intraop-perfusion", "intraop-reinforcement", "intraop-biomaterials"]
+    },
+    {
+      "phase_id": "postoperative",
+      "title": "Postoperative Healing Support",
+      "subtitle": "Supporting early physiological recovery and exploring regenerative repair",
+      "summary": "Reviews early oral/enteral recovery concepts, multimodal ERAS principles, and preclinical regenerative delivery research.",
+      "svg_id": "phase-postop",
+      "topic_ids": ["postop-nutrition", "postop-eras", "postop-regenerative"]
+    }
+  ],
+  "featured_hydrogel": {
+    "title": "Featured Innovation: Self-Healing Anastomotic Hydrogel Concept",
+    "badge": "Experimental / Preclinical — Not Proven Clinical Benefit",
+    "summary": "Conceptual bioadhesive hydrogel interface designed to conform to moist serosal surfaces around a stapled or sutured bowel anastomosis.",
+    "proposed_objectives": [
+      "Wet-tissue adhesion across mucosal/serosal fluid layers",
+      "Temporary physical barrier against luminal micro-extravasation",
+      "Mechanical resilience accommodating peristaltic motion",
+      "Potential localised antibacterial properties (preclinical)",
+      "Scaffold support for tissue repair (investigational)"
+    ],
+    "governance_note": "Experimental/preclinical concept only. No preparation, mixing, or clinical application instructions are provided."
+  },
+  "research_radar": [
+    {
+      "domain": "Perfusion & Optical Guidance",
+      "topic_id": "intraop-perfusion",
+      "maturity": "Human observational & clinical trials",
+      "signal": "ICG near-infrared fluorescence & quantitative perfusion AI"
+    },
+    {
+      "domain": "Collagen / Fibrin Reinforcement",
+      "topic_id": "intraop-reinforcement",
+      "maturity": "Systematic review / heterogeneous trials",
+      "signal": "Context-dependent coating & bioabsorbable patch research"
+    },
+    {
+      "domain": "Microbiome & Collagenase",
+      "topic_id": "preop-microbiome",
+      "maturity": "Preclinical & emerging human observational",
+      "signal": "Collagen-degrading bacteria & targeted microbial balance"
+    },
+    {
+      "domain": "Smart Wet-Tissue Hydrogels",
+      "topic_id": "intraop-biomaterials",
+      "maturity": "Animal / preclinical & laboratory",
+      "signal": "Self-healing marine-inspired bioadhesives (investigational)"
+    },
+    {
+      "domain": "Regenerative Vesicles & Factors",
+      "topic_id": "postop-regenerative",
+      "maturity": "Animal / preclinical",
+      "signal": "Extracellular vesicles & local growth-factor scaffolds"
+    }
+  ],
+  "topics": [
+    {
+      "topic_id": "preop-nutrition",
+      "phase": "preoperative",
+      "code": "1A",
+      "title": "Nutritional Optimisation",
+      "svg_id": "topic-preop-nutrition",
+      "short_intro": "Malnutrition and hypoalbuminaemia impair fibroblast proliferation and collagen cross-linking needed for early anastomotic strength.",
+      "labelled_concept": "Intestinal villus absorption, amino-acid transport, and submucosal collagen synthesis pathway supporting tissue tensile integrity.",
+      "why_it_matters": "Colorectal cancer and inflammatory bowel presentations frequently coincide with weight loss and protein depletion prior to resection.",
+      "research_findings": "Observational syntheses identify poor nutritional status and low albumin as recurring risk markers; perioperative protein/energy support and immunonutrition continue to be evaluated across protocols.",
+      "evidence_maturity": "Clinical guideline & systematic review context (heterogeneous immunonutrition regimens)",
+      "limitations": "Optimal timing, specific immunonutrient formulations, and personalised dosing thresholds vary across surgical cohorts.",
+      "innovation": "Personalised digital nutritional screening and risk-linked prehabilitation research.",
+      "reference_ids": ["mcdermott-2015"]
+    },
+    {
+      "topic_id": "preop-metabolic",
+      "phase": "preoperative",
+      "code": "1B",
+      "title": "Metabolic & Medical Optimisation",
+      "svg_id": "topic-preop-metabolic",
+      "short_intro": "Microvascular oxygen delivery to the bowel wall depends on haemoglobin capacity, glycaemic stability, and absence of vasoconstrictive smoking injury.",
+      "labelled_concept": "Comparative capillary oxygenation diagram contrasting well-perfused submucosal arcades against hypoxic/vasoconstricted tissue.",
+      "why_it_matters": "Tissue hypoxia weakens early healing at the anastomotic staple or suture line and compounds systemic comorbidities.",
+      "research_findings": "Systematic reviews link anaemia, diabetes mellitus, smoking, cardiac disease, and chronic kidney disease with elevated anastomotic complication risk.",
+      "evidence_maturity": "Human observational research & systematic reviews",
+      "limitations": "Short preoperative windows in urgent or oncologic pathways limit how completely chronic metabolic factors can be reversed.",
+      "innovation": "AI-assisted multimodal preoperative risk profiling research (investigational).",
+      "reference_ids": ["mcdermott-2015", "dekker-2011"]
+    },
+    {
+      "topic_id": "preop-microbiome",
+      "phase": "preoperative",
+      "code": "1C",
+      "title": "Gut Microbiome Research",
+      "svg_id": "topic-preop-microbiome",
+      "short_intro": "The intestinal lumen hosts diverse microbial communities whose metabolic and enzymatic activity directly interacts with the healing bowel wall.",
+      "labelled_concept": "Cross-section showing intestinal lumen, mucosal barrier, submucosal collagen matrix, commensal flora vs collagen-degrading bacteria.",
+      "why_it_matters": "Experimental work suggests certain collagenolytic strains can activate matrix metalloproteinases and degrade newly formed anastomotic collagen.",
+      "research_findings": "Preclinical animal models demonstrate mechanistic links between dysbiosis/collagenase-producing bacteria and leak pathogenesis; human observational trials are investigating targeted modulation.",
+      "evidence_maturity": "Animal / preclinical mechanistic evidence + emerging human observational studies (distinguish animal from human data)",
+      "limitations": "Animal microbiome findings cannot be directly assumed to produce identical clinical outcomes in diverse human surgical populations.",
+      "innovation": "Targeted microbiome profiling, synbiotics, and non-broad-spectrum anti-collagenase strategies (investigational).",
+      "reference_ids": ["mcdermott-2015"]
+    },
+    {
+      "topic_id": "intraop-perfusion",
+      "phase": "intraoperative",
+      "code": "2A",
+      "title": "Perfusion Assessment",
+      "svg_id": "topic-intraop-perfusion",
+      "short_intro": "Adequate mesenteric arterial inflow and venous drainage at the transected bowel ends are foundational to anastomotic viability.",
+      "labelled_concept": "Comparative diagram of marginal artery arcade perfusion under white light versus near-infrared ICG fluorescence intensity distribution.",
+      "why_it_matters": "Subtle bowel-end ischaemia is often difficult to judge consistently by visual inspection or serosal colour alone.",
+      "research_findings": "Near-infrared indocyanine green (ICG) fluorescence and quantitative time-intensity curve studies are actively evaluated to visualise perfusion boundaries.",
+      "evidence_maturity": "Human observational studies, RCTs & ongoing quantitative fluorescence research",
+      "limitations": "Visual fluorescence interpretation can be subjective without standardised quantification; fluorescence assessment does not guarantee leak prevention.",
+      "innovation": "Quantitative fluorescence kinetics and AI-assisted perfusion mapping (research stage; no procedural instructions).",
+      "reference_ids": ["mcdermott-2015"]
+    },
+    {
+      "topic_id": "intraop-reinforcement",
+      "phase": "intraoperative",
+      "code": "2B",
+      "title": "Anastomotic Reinforcement",
+      "svg_id": "topic-intraop-reinforcement",
+      "short_intro": "External coating and buttressing concepts explore whether mechanical or biologic layers can support early anastomotic sealing.",
+      "labelled_concept": "Labelled structural comparison of fibrin sealant concepts, collagen patches, and bioabsorbable/biodegradable reinforcement matrices.",
+      "why_it_matters": "During the vulnerable early lag phase before collagen remodelling matures, mechanical stresses act directly on the staple line.",
+      "research_findings": "Meta-analytic synthesis (Frontiers in Surgery, 2022) reviews collagen and fibrin coating strategies across mixed clinical and experimental studies.",
+      "evidence_maturity": "Systematic review / meta-analysis of heterogeneous clinical and preclinical studies",
+      "limitations": "Substantial heterogeneity in materials, surgical sites, and outcomes; no patient-specific product recommendation can be made.",
+      "innovation": "Bioabsorbable engineered scaffolds tuned to bowel compliance (research stage).",
+      "reference_ids": ["fsurg-2022-coating"]
+    },
+    {
+      "topic_id": "intraop-biomaterials",
+      "phase": "intraoperative",
+      "code": "2C",
+      "title": "Smart Biomaterials & Hydrogels",
+      "svg_id": "topic-intraop-biomaterials",
+      "short_intro": "Next-generation biomaterials investigate dynamic, self-healing polymer networks capable of adhering in wet intraperitoneal environments.",
+      "labelled_concept": "Magnified cross-section of joined bowel wall, anastomotic interface, catechol/marine-inspired wet-adhesive hydrogel layer, and barrier zone.",
+      "why_it_matters": "Conventional sealants often lose adhesion in blood- or mucus-coated surgical fields.",
+      "research_findings": "Laboratory and preclinical studies explore marine-inspired bioadhesives, antibacterial hydrogels, and localised matrix delivery systems.",
+      "evidence_maturity": "Laboratory & animal / preclinical research (investigational)",
+      "limitations": "Preclinical biocompatibility and burst-pressure tests have not established human clinical safety or efficacy; no preparation or application instructions.",
+      "innovation": "Self-healing wet-tissue adhesive hydrogels with dual barrier and local microenvironment support (experimental).",
+      "reference_ids": ["fsurg-2022-coating"]
+    },
+    {
+      "topic_id": "postop-nutrition",
+      "phase": "postoperative",
+      "code": "3A",
+      "title": "Early Nutritional Recovery",
+      "svg_id": "topic-postop-nutrition",
+      "short_intro": "Timely postoperative enteral nourishment supports mucosal integrity, immune signalling, and anabolic tissue healing.",
+      "labelled_concept": "Postoperative recovery timeline diagram showing luminal nutrient contact, enterocyte tight-junction maintenance, and mucosal healing.",
+      "why_it_matters": "Prolonged fasting can impair mucosal barrier function and delay overall physiological recovery after bowel resection.",
+      "research_findings": "Clinical recovery pathways evaluate early oral or enteral intake alongside protein/energy and immunonutrition concepts when tolerated.",
+      "evidence_maturity": "Clinical guideline & human observational/trial context",
+      "limitations": "Oral intake tolerance varies individually and must align with clinical assessment of ileus or suspected complication.",
+      "innovation": "Targeted postoperative nutritional support paired with tolerance tracking.",
+      "reference_ids": ["mcdermott-2015"]
+    },
+    {
+      "topic_id": "postop-eras",
+      "phase": "postoperative",
+      "code": "3B",
+      "title": "Enhanced Physiological Recovery (ERAS)",
+      "svg_id": "topic-postop-eras",
+      "short_intro": "Multimodal Enhanced Recovery After Surgery (ERAS) frameworks coordinate fluid balance, early mobilisation, and opioid-sparing analgesia.",
+      "labelled_concept": "Multimodal physiological loop connecting balanced fluid status, intestinal perfusion, early ambulation, and bowel motility recovery.",
+      "why_it_matters": "Both fluid overload (bowel wall oedema) and hypovolaemia (splanchnic hypoperfusion) can stress a healing anastomosis.",
+      "research_findings": "ERAS pathways are associated with reduced overall postoperative morbidity and faster functional recovery; individualised fluid management remains an active research area.",
+      "evidence_maturity": "Clinical guideline & systematic review context (no unsupported independent leak-prevention claim)",
+      "limitations": "ERAS adherence reduces general perioperative stress but does not independently guarantee prevention of anastomotic leakage.",
+      "innovation": "Goal-directed physiological monitoring research integrated with postoperative recovery pathways.",
+      "reference_ids": ["mcdermott-2015", "surgend-2026-ml"]
+    },
+    {
+      "topic_id": "postop-regenerative",
+      "phase": "postoperative",
+      "code": "3C",
+      "title": "Regenerative Healing Concepts",
+      "svg_id": "topic-postop-regenerative",
+      "short_intro": "Regenerative medicine research investigates biological signals that may accelerate angiogenesis and orderly extracellular matrix remodelling.",
+      "labelled_concept": "Microscopic diagram of extracellular vesicles, growth-factor signalling, endothelial sprouting, and fibroblast collagen maturation.",
+      "why_it_matters": "Early anastomotic healing depends on rapid neovascularisation and balanced collagen synthesis rather than prolonged inflammation.",
+      "research_findings": "Preclinical models study mesenchymal stem-cell derivatives, extracellular vesicles, and localised growth-factor biomaterials for mucosal and serosal repair.",
+      "evidence_maturity": "Animal / preclinical & emerging laboratory concept (investigational only)",
+      "limitations": "Safety, dosing, oncogenic considerations, and clinical efficacy in human colorectal surgery remain unestablished; no administration instructions.",
+      "innovation": "Cell-free extracellular vesicle and controlled-release regenerative biomaterial concepts.",
+      "reference_ids": ["fsurg-2022-coating"]
+    }
+  ]
+}

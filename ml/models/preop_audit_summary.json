@@ -1,0 +1,323 @@
+{
+  "dataset_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\anastosense\\ml\\datasets\\synthetic_preop.csv",
+  "n_rows": 1200,
+  "unique_patients": 1200,
+  "positive_events": 261,
+  "negative_events": 939,
+  "prevalence": 0.2175,
+  "imbalance_ratio_neg_to_pos": 3.6,
+  "original_split": {
+    "train_n": 900,
+    "train_pos": 197,
+    "train_prevalence": 0.2189,
+    "test_n": 300,
+    "test_pos": 64,
+    "test_prevalence": 0.2133,
+    "patient_overlap": 0
+  },
+  "leaked_columns_found": [],
+  "missingness": {
+    "bmi": {
+      "missing_count": 39,
+      "missing_pct": 3.25,
+      "event_rate_when_missing": 0.1795,
+      "event_rate_when_present": 0.2188,
+      "chi2_p_value_vs_target": 0.6982
+    },
+    "albumin_g_dl": {
+      "missing_count": 92,
+      "missing_pct": 7.67,
+      "event_rate_when_missing": 0.2391,
+      "event_rate_when_present": 0.2157,
+      "chi2_p_value_vs_target": 0.6952
+    },
+    "hb_g_dl": {
+      "missing_count": 61,
+      "missing_pct": 5.08,
+      "event_rate_when_missing": 0.2295,
+      "event_rate_when_present": 0.2169,
+      "chi2_p_value_vs_target": 0.941
+    },
+    "crp_mg_l": {
+      "missing_count": 131,
+      "missing_pct": 10.92,
+      "event_rate_when_missing": 0.1908,
+      "event_rate_when_present": 0.2208,
+      "chi2_p_value_vs_target": 0.5019
+    }
+  },
+  "numeric_stats": {
+    "age": {
+      "count": 1200,
+      "mean": 62.71,
+      "std": 11.265,
+      "median": 63.0,
+      "iqr": 15.0,
+      "skewness": -0.082,
+      "pearson_r_target": 0.0416,
+      "pearson_p_target": 0.1502,
+      "spearman_rho_target": 0.0399
+    },
+    "bmi": {
+      "count": 1161,
+      "mean": 25.971,
+      "std": 4.214,
+      "median": 25.92,
+      "iqr": 5.92,
+      "skewness": 0.074,
+      "pearson_r_target": 0.0322,
+      "pearson_p_target": 0.2724,
+      "spearman_rho_target": 0.0181
+    },
+    "albumin_g_dl": {
+      "count": 1108,
+      "mean": 3.851,
+      "std": 0.513,
+      "median": 3.84,
+      "iqr": 0.703,
+      "skewness": 0.009,
+      "pearson_r_target": -0.1282,
+      "pearson_p_target": 0.0,
+      "spearman_rho_target": -0.1246
+    },
+    "hb_g_dl": {
+      "count": 1139,
+      "mean": 12.419,
+      "std": 1.781,
+      "median": 12.36,
+      "iqr": 2.47,
+      "skewness": 0.029,
+      "pearson_r_target": -0.1344,
+      "pearson_p_target": 0.0,
+      "spearman_rho_target": -0.1376
+    },
+    "crp_mg_l": {
+      "count": 1069,
+      "mean": 11.728,
+      "std": 9.497,
+      "median": 8.9,
+      "iqr": 9.4,
+      "skewness": 2.204,
+      "pearson_r_target": 0.047,
+      "pearson_p_target": 0.1248,
+      "spearman_rho_target": 0.0191
+    }
+  },
+  "numeric_correlation_matrix": {
+    "age": {
+      "age": 1.0,
+      "bmi": 0.0372,
+      "albumin_g_dl": -0.0291,
+      "hb_g_dl": 0.0397,
+      "crp_mg_l": 0.0262
+    },
+    "bmi": {
+      "age": 0.0372,
+      "bmi": 1.0,
+      "albumin_g_dl": -0.0051,
+      "hb_g_dl": -0.0054,
+      "crp_mg_l": -0.0199
+    },
+    "albumin_g_dl": {
+      "age": -0.0291,
+      "bmi": -0.0051,
+      "albumin_g_dl": 1.0,
+      "hb_g_dl": -0.0428,
+      "crp_mg_l": -0.0279
+    },
+    "hb_g_dl": {
+      "age": 0.0397,
+      "bmi": -0.0054,
+      "albumin_g_dl": -0.0428,
+      "hb_g_dl": 1.0,
+      "crp_mg_l": 0.0133
+    },
+    "crp_mg_l": {
+      "age": 0.0262,
+      "bmi": -0.0199,
+      "albumin_g_dl": -0.0279,
+      "hb_g_dl": 0.0133,
+      "crp_mg_l": 1.0
+    }
+  },
+  "categorical_stats": {
+    "sex": {
+      "cramers_v_target": 0.073,
+      "chi2_p_value": 0.0065,
+      "levels": {
+        "female": {
+          "count": 509,
+          "event_rate": 0.1788
+        },
+        "male": {
+          "count": 691,
+          "event_rate": 0.246
+        }
+      }
+    },
+    "smoking": {
+      "cramers_v_target": 0.0315,
+      "chi2_p_value": 0.1388,
+      "levels": {
+        "no": {
+          "count": 904,
+          "event_rate": 0.2069
+        },
+        "yes": {
+          "count": 296,
+          "event_rate": 0.25
+        }
+      }
+    },
+    "diabetes": {
+      "cramers_v_target": 0.0576,
+      "chi2_p_value": 0.0257,
+      "levels": {
+        "no": {
+          "count": 945,
+          "event_rate": 0.2032
+        },
+        "yes": {
+          "count": 255,
+          "event_rate": 0.2706
+        }
+      }
+    },
+    "cardiac_disease": {
+      "cramers_v_target": 0.0,
+      "chi2_p_value": 0.8475,
+      "levels": {
+        "no": {
+          "count": 991,
+          "event_rate": 0.2159
+        },
+        "yes": {
+          "count": 209,
+          "event_rate": 0.2249
+        }
+      }
+    },
+    "ckd": {
+      "cramers_v_target": 0.1072,
+      "chi2_p_value": 0.0001,
+      "levels": {
+        "no": {
+          "count": 1091,
+          "event_rate": 0.2026
+        },
+        "yes": {
+          "count": 109,
+          "event_rate": 0.367
+        }
+      }
+    },
+    "asa_grade": {
+      "cramers_v_target": 0.0509,
+      "chi2_p_value": 0.1062,
+      "levels": {
+        "I": {
+          "count": 142,
+          "event_rate": 0.2113
+        },
+        "II": {
+          "count": 589,
+          "event_rate": 0.1919
+        },
+        "III": {
+          "count": 387,
+          "event_rate": 0.2584
+        },
+        "IV": {
+          "count": 82,
+          "event_rate": 0.2195
+        }
+      }
+    },
+    "urgency": {
+      "cramers_v_target": 0.094,
+      "chi2_p_value": 0.0007,
+      "levels": {
+        "elective": {
+          "count": 1024,
+          "event_rate": 0.2002
+        },
+        "emergency": {
+          "count": 176,
+          "event_rate": 0.3182
+        }
+      }
+    },
+    "location": {
+      "cramers_v_target": 0.1454,
+      "chi2_p_value": 0.0,
+      "levels": {
+        "colonic": {
+          "count": 662,
+          "event_rate": 0.1616
+        },
+        "rectal": {
+          "count": 538,
+          "event_rate": 0.2862
+        }
+      }
+    },
+    "radiotherapy": {
+      "cramers_v_target": 0.1666,
+      "chi2_p_value": 0.0,
+      "levels": {
+        "no": {
+          "count": 979,
+          "event_rate": 0.1839
+        },
+        "yes": {
+          "count": 221,
+          "event_rate": 0.3665
+        }
+      }
+    }
+  },
+  "notable_collinearity": {
+    "location_vs_radiotherapy_cramers_v": 0.429,
+    "note": "In synthetic_generator.py, radiotherapy is 38% for rectal vs 4% for colonic, creating structured collinearity."
+  },
+  "baseline_metrics": {
+    "auroc": 0.6991,
+    "pr_auc": 0.3677,
+    "brier_score": 0.1558,
+    "sensitivity": 0.0781,
+    "specificity": 0.9703,
+    "confusion_matrix": {
+      "tn": 229,
+      "fp": 7,
+      "fn": 59,
+      "tp": 5
+    },
+    "threshold": 0.5
+  },
+  "baseline_train_probability_diagnostics": {
+    "train_mean_prob": 0.219,
+    "train_median_prob": 0.1795,
+    "train_p90_prob": 0.4186,
+    "train_max_prob": 0.8842,
+    "train_pct_ge_0_5": 5.11,
+    "train_pct_ge_0_22": 39.78
+  },
+  "theoretical_bayes_ceiling": {
+    "n_samples": 100000,
+    "prevalence": 0.2194,
+    "oracle_preop_auroc": 0.7168,
+    "oracle_preop_pr_auc": 0.4253,
+    "oracle_preop_brier": 0.1524,
+    "oracle_sensitivity_at_0_5": 0.1319,
+    "oracle_specificity_at_0_5": 0.9739,
+    "oracle_prob_quantiles": {
+      "p10": 0.0742,
+      "p25": 0.1153,
+      "p50": 0.1879,
+      "p75": 0.2968,
+      "p90": 0.4198,
+      "frac_ge_0_5": 0.0493
+    },
+    "full_oracle_with_intraop_auroc": 0.7411
+  }
+}

@@ -1,0 +1,10 @@
+# AnastoSense — 6–8 Minute Video Walkthrough Script (Software-Only Release)
+
+| Time | Scene / Route | Narration Key Points |
+|---|---|---|
+| 0:00–0:50 | Overview (`/` desktop & mobile) | Introduce **AnastoSense** (Team EUREKA): software-only perioperative anastomotic leak research platform (**Prediction → Prevention → Diagnosis**). Highlight header case switcher, persistent disclaimer, and mobile bottom bar (`Home \| Predict \| Prevent \| Monitor \| More`). |
+| 0:50–1:45 | Cases (`/cases`, `/cases/new`, `/cases/:caseId`) | Search fictional case directory, inspect a case profile, and show fictional case entry without real patient identifiers. |
+| 1:45–2:45 | Prediction (`/prediction/preoperative`, `/intraoperative`, `/summary`) | Walk through the 3-stage flow (*Preoperative Prediction → Intraoperative Prediction → Final Risk Summary & Baseline*). Run **Evaluate Preoperative Model**, demonstrate upgrade-only override with rationale, and lock baseline (`ANASTOSENSE_BASELINE_STATE` under `/settings/developer`). |
+| 2:45–4:05 | Prevention (`/prevention/*`, `/research/*`) | Tour Preoperative, Intraoperative, Postoperative, and Innovation Hub pages with medical SVGs (including experimental hydrogel) and clickable Research Library citations. |
+| 4:05–5:55 | Diagnosis (`/diagnosis`, `/symptoms`, `/examination`, `/laboratory`, `/imaging`, `/fluid`) & `/simulator` | Review Diagnosis Overview with **Modified DULK Score (Provisional Reference)** and integrated **Longitudinal Case Timeline**; show conditional *Describe Clinical Concern* in Symptoms, combined `120/80 mmHg` Blood Pressure in General Examination, conditional *Describe Deranged Laboratory Findings* in Laboratory, Imaging status distinctions, and Fluid Assessment drain/no-drain pathways driven by Scenario Simulator. |
+| 5:55–6:45 | Model Analytics (`/models/*`) & `/about` | Tour synthetic-data Preoperative comparison (`AUROC`, `PR-AUC`, calibration, threshold sweeps, learning curves), clarify historical status of archived postoperative evaluation, note `Drain Fluid Amylase (DFA)` remains investigational, and mention `/legacy`. |

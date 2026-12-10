@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnastoSense — Perioperative Anastomotic Surveillance CDSS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230D9488'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --navy: #0F172A;
+      --slate2: #1E293B;
+      --teal: #0D9488;
+      --teal-soft: #ECFDF5;
+      --canvas: #F8FAFC;
+      --sidebar-bg: #FAF9F6;
+      --card-bg: #FFFFFF;
+      --line: #E2E8F0;
+      --muted: #64748B;
+      --green: #15803D;
+      --amber: #B45309;
+      --red: #B91C1C;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #F1F5F9;
+      color: var(--navy);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-feature-settings: "tnum" 1, "cv05" 1;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Desktop Shell (Image 1) + Mobile Shell (Images 2 & 3) */
+    .app-frame {
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr;
+      background: #F8FAFC;
+    }
+    @media (min-width: 1024px) {
+      .app-frame {
+        margin: 0.75rem auto;
+        min-height: calc(100vh - 1.5rem);
+        border-radius: 22px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+        grid-template-columns: 236px minmax(0, 1fr);
+        overflow: hidden;
+        background: #FFFFFF;
+      }
+    }
+
+    /* Desktop Sidebar Rail (Hidden on <1024px unless Drawer open) */
+    .sidebar-rail {
+      display: none;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--line);
+      padding: 1.35rem 0.95rem;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (min-width: 1024px) {
+      .sidebar-rail { display: flex; }
+    }
+    .sidebar-rail.mobile-drawer-open {
+      display: flex;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 268px;
+      z-index: 80;
+      box-shadow: 12px 0 32px rgba(15, 23, 42, 0.18);
+      overflow-y: auto;
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 75;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      min-height: 42px;
+      padding: 0.5rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .nav-item:hover { background: rgba(15, 23, 42, 0.05); color: var(--navy); }
+    .nav-item.is-active, .nav-item[aria-selected="true"] {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Mobile Top Header (Image 2) */
+    .mobile-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1rem;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    @media (min-width: 1024px) {
+      .mobile-topbar { display: none; }
+    }
+
+    /* Mobile Fixed Bottom Navigation (Image 3: Home | Predict | Prevent | Monitor | More) */
+    .mobile-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      padding: 0.35rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    @media (min-width: 1024px) {
+      .mobile-bottom-nav { display: none; }
+    }
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bottom-nav-btn.is-active {
+      color: var(--teal);
+    }
+
+    .main-workspace {
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding-bottom: 72px;
+    }
+    @media (min-width: 1024px) {
+      .main-workspace { padding-bottom: 0; }
+    }
+    .workspace-body {
+      padding: 1.15rem 1.1rem 2rem;
+      flex: 1;
+      min-width: 0;
+    }
+    @media (min-width: 1024px) {
+      .workspace-body { padding: 1.65rem 2rem 2rem; }
+    }
+
+    /* Crisp Surface Cards matching Image 1 & 2 */
+    .surface-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .action-list-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.95rem 1.05rem;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .action-list-card:hover { border-color: #CBD5E1; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .btn-sm { min-height: 38px; padding: 0.35rem 0.8rem; font-size: 0.8rem; }
+    .btn-navy { background: var(--navy); color: #FFFFFF; }
+    .btn-navy:hover { background: var(--slate2); }
+    .btn-teal-soft { background: #EEF7F5; color: #0F766E; border-color: #D1FAE5; }
+    .btn-teal-soft:hover { background: #CCFBF1; }
+    .btn-outline { background: #FFFFFF; color: var(--navy); border-color: #CBD5E1; }
+    .btn-outline:hover { background: #F8FAFC; }
+    .btn-danger-outline { background: #FEF2F2; color: var(--red); border-color: #FECACA; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.58rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-slate { background: #F1F5F9; color: var(--slate2); border-color: #E2E8F0; }
+    .pill-teal { background: #CCFBF1; color: #115E59; border-color: #99F6E4; }
+    .pill-green { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+    .pill-amber { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .pill-red { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+    .pill-navy { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 0.42rem 0.7rem;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 0.85rem;
+    }
+    .field-textarea { min-height: 80px; resize: vertical; }
+
+    .tri-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #F8FAFC;
+    }
+    .tri-btn {
+      min-height: 36px;
+      padding: 0.28rem 0.58rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: none;
+      border-right: 1px solid #E2E8F0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tri-btn:last-child { border-right: none; }
+    .tri-btn[aria-pressed="true"][data-val="yes"] { background: #0F172A; color: #FFFFFF; }
+    .tri-btn[aria-pressed="true"][data-val="no"] { background: #E2E8F0; color: #0F172A; }
+    .tri-btn[aria-pressed="true"][data-val="unknown"] { background: #FEF3C7; color: #92400E; }
+    .tri-btn[aria-pressed="true"][data-val="na"] { background: #F1F5F9; color: #475569; }
+
+    /* Grids */
+    .kpi-grid-3 { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+    @media (min-width: 768px) { .kpi-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .overview-mid-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 1024px) { .overview-mid-grid { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr); } }
+    .grid-two-col { display: grid; grid-template-columns: 1fr; gap: 1.15rem; }
+    @media (min-width: 1024px) { .grid-two-col { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); align-items: start; } }
+    .grid-cards-3 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 768px) { .grid-cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .grid-cards-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 768px) { .grid-cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.7rem; }
+
+    .desktop-only { display: none; }
+    .mobile-only { display: block; }
+    @media (min-width: 1024px) {
+      .desktop-only { display: block; }
+      .mobile-only { display: none; }
+    }
+
+    .summary-table-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 1.3fr) minmax(90px, 1fr) minmax(80px, 0.9fr) minmax(85px, 0.9fr);
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.6rem 0.2rem;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 0.81rem;
+    }
+    @media (max-width: 640px) {
+      .summary-table-row { grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+    }
+    .icon-circle {
+      width: 28px; height: 28px; border-radius: 9999px; background: #0F172A; color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.68rem; font-weight: 700;
+    }
+    .icon-box-soft {
+      width: 38px; height: 38px; border-radius: 10px; background: #F0FDFA; color: #0D9488;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .hidden { display: none !important; }
+    .gauge-arc { transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), stroke 250ms ease; }
+    @media (prefers-reduced-motion: reduce) { .gauge-arc, .btn { transition: none !important; } }
+
+    .toast {
+      position: fixed; right: 1rem; bottom: 5rem; z-index: 90; max-width: 420px;
+      padding: 0.85rem 1.05rem; border-radius: 10px; background: var(--navy); color: #FFFFFF;
+      border: 1px solid #334155; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); font-size: 0.85rem;
+    }
+    @media (min-width: 1024px) { .toast { bottom: 1.25rem; } }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 95;
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-panel {
+      background: #FFFFFF; border-radius: 14px; max-width: 900px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 1.25rem; border: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
+  <div class="app-frame">
+    <!-- DESKTOP LEFT SIDEBAR (Image 1) + MOBILE SLIDE-OUT DRAWER -->
+    <aside id="sidebarRail" class="sidebar-rail" aria-label="AnastoSense Navigation">
+      <div style="display:flex;flex-direction:column;gap:1.1rem;">
+        <!-- Brand Mark matching Image 1 -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.15rem 0.25rem;">
+          <div style="display:flex;align-items:center;gap:0.65rem;">
+            <svg width="36" height="36" viewBox="0 0 48 48" fill="none" role="img" aria-labelledby="logoTitle">
+              <title id="logoTitle">AnastoSense Biosensor Logo</title>
+              <rect x="2" y="2" width="44" height="44" rx="12" fill="#0F172A" />
+              <polyline points="10,24 17,24 21,14 26,33 30,20 33,24 38,24" fill="none" stroke="#2DD4BF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+              <div class="font-display" style="font-size:1.05rem;font-weight:800;color:#0F172A;line-height:1.15;">AnastoSense</div>
+              <div style="font-size:0.66rem;color:#64748B;font-weight:600;letter-spacing:0.05em;">TEAM EUREKA</div>
+            </div>
+          </div>
+          <button id="closeDrawerBtn" type="button" class="btn btn-outline btn-sm mobile-only" style="min-height:32px;padding:0.2rem 0.5rem;" aria-label="Close navigation menu">✕</button>
+        </div>
+
+        <!-- Primary Navigation Items (Exact Image 1 Structure; role="tab" strictly on Prediction -> Prevention -> Diagnosis) -->
+        <nav aria-label="Primary Clinical Workflow Tabs" class="flex flex-col gap-1">
+          <button id="navOverviewBtn" type="button" class="nav-item is-active" data-nav="overview">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+            <span>Overview</span>
+          </button>
+          <button id="navCasesBtn" type="button" class="nav-item" data-nav="cases">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+            <span>Cases</span>
+          </button>
+
+          <div role="tablist" aria-label="Prediction Prevention Diagnosis Workflow" style="display:flex;flex-direction:column;gap:0.25rem;">
+            <button id="tabBtnPrediction" class="nav-item" role="tab" aria-selected="false" data-tab="prediction">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+              <span>Prediction</span>
+            </button>
+            <button id="tabBtnPrevention" class="nav-item" role="tab" aria-selected="false" data-tab="prevention">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+              <span>Prevention</span>
+            </button>
+            <button id="tabBtnDiagnosis" class="nav-item" role="tab" aria-selected="false" data-tab="diagnosis">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+              <span>Diagnosis</span>
+            </button>
+          </div>
+
+          <button id="navHardwareBtn" type="button" class="nav-item" data-nav="hardware">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+            <span>Hardware</span>
+          </button>
+          <button id="navModelAnalyticsBtn" type="button" class="nav-item" data-nav="ml">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+            <span>Model analytics</span>
+          </button>
+          <button id="navLibraryBtn" type="button" class="nav-item" data-nav="library">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+            <span>Research library</span>
+          </button>
+        </nav>
+
+        <!-- Quick Demo Case & Reset inside Sidebar -->
+        <div style="border-top:1px solid #E2E8F0;padding-top:0.8rem;display:flex;flex-direction:column;gap:0.45rem;">
+          <label for="demoCaseSelector" style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748B;">Active Demo Case</label>
+          <select id="demoCaseSelector" class="field-select" style="min-height:36px;font-size:0.78rem;">
+            <option value="BLANK">Blank Form (New Case)</option>
+            <option value="CASE-A">CASE-A: Low-Risk Colon [1/7]</option>
+            <option value="CASE-B">CASE-B: High-Risk Rectal [6/7]</option>
+            <option value="CASE-C">CASE-C: Override Case</option>
+            <option value="CASE-D">CASE-D: No-Drain Case</option>
+            <option value="CASE-E">CASE-E: Missing-Data Case</option>
+            <option value="CASE-F">CASE-F: Optical / No Assay</option>
+            <option value="CASE-G">CASE-G: Combined Event</option>
+          </select>
+          <button id="resetFormBtn" type="button" class="btn btn-outline btn-sm" style="width:100%;min-height:36px;">Reset Form</button>
+        </div>
+      </div>
+
+      <!-- Lower Sidebar Footer matching Image 1 -->
+      <div style="border-top:1px solid #E2E8F0;padding-top:0.85rem;display:flex;flex-direction:column;gap:0.35rem;padding-left:0.35rem;">
+        <div style="font-size:0.85rem;font-weight:600;color:#1E293B;">Settings</div>
+        <div style="font-size:0.76rem;color:#64748B;">Research prototype</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.25rem;">
+          <span id="backendStatusBadge" class="pill pill-slate" style="font-size:0.68rem;">Backend: Checking...</span>
+          <span id="unsavedDot" class="pill pill-amber hidden" style="font-size:0.68rem;">Unsaved edits</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-workspace">
+      <!-- MOBILE TOP HEADER (Image 2) -->
+      <header class="mobile-topbar">
+        <button id="openDrawerBtn" type="button" style="background:transparent;border:none;padding:0.35rem;cursor:pointer;color:#0F172A;display:flex;align-items:center;" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="8" x2="18" y2="8"/><line x1="4" y1="15" x2="13" y2="15"/></svg>
+        </button>
+        <span class="font-display" style="font-size:1.08rem;font-weight:700;color:#0F172A;">AnastoSense</span>
+        <button id="mobileCaseBtn" type="button" style="background:transparent;border:none;padding:0.35rem;cursor:pointer;color:#0F172A;display:flex;align-items:center;" aria-label="Switch demo case">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6.8 18.2a6 6 0 0 1 10.4 0"/></svg>
+        </button>
+      </header>
+
+      <main class="workspace-body">
+        <!-- ============================================================ -->
+        <!-- OVERVIEW LANDING VIEW (Image 1 Desktop + Image 2/3 Mobile)   -->
+        <!-- ============================================================ -->
+        <section id="panelOverview">
+          <!-- DESKTOP OVERVIEW (Exact Image 1 Layout) -->
+          <div class="desktop-only">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.15rem;">
+              <div>
+                <h1 class="font-display" style="margin:0;font-size:1.7rem;font-weight:800;color:#0F172A;">Perioperative overview</h1>
+                <p style="margin:0.15rem 0 0;font-size:0.88rem;color:#64748B;">Anastomotic surveillance workspace</p>
+              </div>
+              <button id="newDemoCaseBtn" type="button" class="btn btn-navy" style="min-height:42px;border-radius:10px;padding:0.45rem 1.05rem;">+ New demo case</button>
+            </div>
+
+            <!-- 3 Top KPI Cards -->
+            <div class="kpi-grid-3" style="margin-bottom:1.1rem;">
+              <div class="surface-card" style="padding:1rem 1.15rem;">
+                <div style="font-size:0.8rem;color:#64748B;font-weight:500;">Demo cases</div>
+                <div id="kpiDemoCount" class="font-display tabular-nums" style="font-size:1.75rem;font-weight:800;color:#0F172A;margin-top:0.25rem;">7</div>
+              </div>
+              <div class="surface-card" style="padding:1rem 1.15rem;">
+                <div style="font-size:0.8rem;color:#64748B;font-weight:500;">Active case</div>
+                <div id="kpiActiveCase" class="font-display tabular-nums" style="font-size:1.75rem;font-weight:800;color:#0F172A;margin-top:0.25rem;">CASE-A</div>
+              </div>
+              <div class="surface-card" style="padding:1rem 1.15rem;">
+                <div style="font-size:0.8rem;color:#64748B;font-weight:500;">Device mode</div>
+                <div id="kpiDeviceMode" class="font-display" style="font-size:1.75rem;font-weight:800;color:#0F172A;margin-top:0.25rem;">Simulator</div>
+              </div>
+            </div>
+
+            <!-- Middle Row: Active Case Gauge Card + Drain-Fluid Optical Trend Card -->
+            <div class="overview-mid-grid" style="margin-bottom:1.1rem;">
+              <div class="surface-card" style="padding:1.15rem;display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <div class="font-display" style="font-weight:700;font-size:0.98rem;color:#0F172A;">Active case</div>
+                  <div id="ovCaseMeta" style="font-size:0.82rem;color:#64748B;margin-top:0.1rem;">CASE-A · Colonic · Drain present</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;padding:0.9rem 0;">
+                  <svg width="190" height="114" viewBox="0 0 220 135" role="img" aria-label="Overview prototype checklist score gauge">
+                    <title>Overview Prototype Score Gauge</title>
+                    <path d="M 28 112 A 82 82 0 0 1 192 112" fill="none" stroke="#E5E7EB" stroke-width="18" stroke-linecap="round"/>
+                    <path id="ovGaugeArc" class="gauge-arc" d="M 28 112 A 82 82 0 0 1 192 112" fill="none" stroke="#0F172A" stroke-width="18" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="220.8"/>
+                    <text id="ovGaugeValue" x="110" y="96" text-anchor="middle" class="font-display tabular-nums" font-size="34" font-weight="800" fill="#0F172A">1/7</text>
+                  </svg>
+                  <div style="font-size:0.78rem;color:#64748B;margin-top:-4px;">Prototype checklist score</div>
+                </div>
+                <button type="button" class="btn btn-teal-soft" style="width:100%;" data-jump-tab="prediction">Open case profile →</button>
+              </div>
+
+              <div class="surface-card" style="padding:1.15rem;display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <div class="font-display" style="font-weight:700;font-size:0.98rem;color:#0F172A;">Drain-fluid optical trend</div>
+                  <div style="font-size:0.8rem;color:#64748B;margin-top:0.1rem;">Synthetic measurements · Raw units (not amylase U/L)</div>
+                </div>
+                <div style="padding:0.65rem 0;">
+                  <svg id="ovOpticalTrendSvg" viewBox="0 0 540 165" width="100%" style="height:160px;" role="img" aria-label="Synthetic drain-fluid optical trend chart">
+                    <title>Synthetic Optical Intensity Trend</title>
+                    <g stroke="#E2E8F0" stroke-width="1">
+                      <line x1="10" y1="25" x2="530" y2="25"/><line x1="10" y1="58" x2="530" y2="58"/><line x1="10" y1="91" x2="530" y2="91"/><line x1="10" y1="124" x2="530" y2="124"/><line x1="10" y1="145" x2="530" y2="145"/>
+                    </g>
+                    <polyline id="ovOpticalPolyline" fill="none" stroke="#0D9488" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="14,120 55,112 95,116 135,88 175,95 215,72 255,82 295,52 335,62 375,38 415,48 455,26 495,38 526,28"/>
+                    <text x="14" y="160" font-size="11" fill="#64748B">08:00</text>
+                    <text x="260" y="160" font-size="11" fill="#64748B">12:00</text>
+                    <text x="498" y="160" font-size="11" fill="#64748B">16:00</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom 3 Module Cards (01 Prediction, 02 Prevention, 03 Diagnosis) -->
+            <div class="kpi-grid-3" style="margin-bottom:1.1rem;">
+              <div class="surface-card" style="padding:1.05rem;">
+                <div class="tabular-nums" style="font-size:0.76rem;font-weight:700;color:#0D9488;">01</div>
+                <div class="font-display" style="font-size:1.15rem;font-weight:800;color:#0F172A;margin-top:0.15rem;">Prediction</div>
+                <div style="font-size:0.82rem;color:#64748B;margin:0.15rem 0 0.7rem;">Assess and review</div>
+                <button type="button" style="background:none;border:none;padding:0;color:#0D9488;font-weight:600;font-size:0.84rem;cursor:pointer;" data-jump-tab="prediction">Open workspace →</button>
+              </div>
+              <div class="surface-card" style="padding:1.05rem;">
+                <div class="tabular-nums" style="font-size:0.76rem;font-weight:700;color:#0D9488;">02</div>
+                <div class="font-display" style="font-size:1.15rem;font-weight:800;color:#0F172A;margin-top:0.15rem;">Prevention</div>
+                <div style="font-size:0.82rem;color:#64748B;margin:0.15rem 0 0.7rem;">Explore evidence</div>
+                <button type="button" style="background:none;border:none;padding:0;color:#0D9488;font-weight:600;font-size:0.84rem;cursor:pointer;" data-jump-tab="prevention">Open workspace →</button>
+              </div>
+              <div class="surface-card" style="padding:1.05rem;">
+                <div class="tabular-nums" style="font-size:0.76rem;font-weight:700;color:#0D9488;">03</div>
+                <div class="font-display" style="font-size:1.15rem;font-weight:800;color:#0F172A;margin-top:0.15rem;">Diagnosis</div>
+                <div style="font-size:0.82rem;color:#64748B;margin:0.15rem 0 0.7rem;">Review surveillance</div>
+                <button type="button" style="background:none;border:none;padding:0;color:#0D9488;font-weight:600;font-size:0.84rem;cursor:pointer;" data-jump-tab="diagnosis">Open workspace →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOBILE OVERVIEW (Exact Images 2 & 3 Layout) -->
+          <div class="mobile-only">
+            <h1 class="font-display" style="margin:0;font-size:1.6rem;font-weight:800;color:#0F172A;">Overview</h1>
+            <p id="mobSubtitle" style="margin:0.1rem 0 0.9rem;font-size:0.88rem;color:#64748B;">Fictional case CASE-A</p>
+
+            <!-- Hero Active Case Card -->
+            <div class="surface-card" style="padding:1rem 1.05rem;margin-bottom:0.85rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="font-display" style="font-weight:700;font-size:0.98rem;">Active case</span>
+                <span id="mobPodLabel" style="font-size:0.82rem;color:#64748B;">POD 2</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;padding:0.75rem 0 0.5rem;">
+                <svg width="175" height="104" viewBox="0 0 220 135" role="img" aria-label="Mobile prototype checklist gauge">
+                  <title>Mobile Prototype Score Gauge</title>
+                  <path d="M 28 112 A 82 82 0 0 1 192 112" fill="none" stroke="#E5E7EB" stroke-width="18" stroke-linecap="round"/>
+                  <path id="mobGaugeArc" class="gauge-arc" d="M 28 112 A 82 82 0 0 1 192 112" fill="none" stroke="#0F172A" stroke-width="18" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="220.8"/>
+                  <text id="mobGaugeValue" x="110" y="96" text-anchor="middle" class="font-display tabular-nums" font-size="34" font-weight="800" fill="#0F172A">1/7</text>
+                </svg>
+                <div style="font-size:0.78rem;color:#64748B;margin-top:-4px;">Prototype checklist</div>
+              </div>
+              <div id="mobCaseMeta" style="font-size:0.83rem;color:#64748B;">Colonic · Drain present</div>
+            </div>
+
+            <!-- 3 Full-Width Stacked Navigation Cards (Images 2 & 3) -->
+            <div style="display:flex;flex-direction:column;gap:0.7rem;margin-bottom:0.9rem;">
+              <button type="button" class="action-list-card" data-jump-tab="prediction">
+                <div style="display:flex;align-items:center;gap:0.8rem;">
+                  <span class="icon-box-soft">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+                  </span>
+                  <div>
+                    <div class="font-display" style="font-weight:700;font-size:0.98rem;color:#0F172A;">Prediction</div>
+                    <div style="font-size:0.8rem;color:#64748B;">Risk assessment</div>
+                  </div>
+                </div>
+                <span style="color:#64748B;font-size:1.1rem;">›</span>
+              </button>
+
+              <button type="button" class="action-list-card" data-jump-tab="prevention">
+                <div style="display:flex;align-items:center;gap:0.8rem;">
+                  <span class="icon-box-soft">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/><polyline points="9 12 11 14 15 10"/></svg>
+                  </span>
+                  <div>
+                    <div class="font-display" style="font-weight:700;font-size:0.98rem;color:#0F172A;">Prevention</div>
+                    <div style="font-size:0.8rem;color:#64748B;">Evidence &amp; innovation</div>
+                  </div>
+                </div>
+                <span style="color:#64748B;font-size:1.1rem;">›</span>
+              </button>
+
+              <button type="button" class="action-list-card" data-jump-tab="diagnosis">
+                <div style="display:flex;align-items:center;gap:0.8rem;">
+                  <span class="icon-box-soft">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><polyline points="7 13 10 10 13 14 17 9"/></svg>
+                  </span>
+                  <div>
+                    <div class="font-display" style="font-weight:700;font-size:0.98rem;color:#0F172A;">Diagnosis</div>
+                    <div style="font-size:0.8rem;color:#64748B;">Surveillance workspace</div>
+                  </div>
+                </div>
+                <span style="color:#64748B;font-size:1.1rem;">›</span>
+              </button>
+            </div>
+            <div style="font-size:0.78rem;color:#64748B;padding:0.2rem 0.1rem;">Research prototype · Demo data</div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 1: PREDICTION (RISK STRATIFICATION)                      -->
+        <!-- ============================================================ -->
+        <section id="panelPrediction" role="tabpanel" aria-labelledby="tabBtnPrediction" class="hidden">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem;margin-bottom:1rem;">
+            <div>
+              <h1 class="font-display" style="margin:0;font-size:1.45rem;font-weight:800;">Prediction — Risk Stratification</h1>
+              <p style="margin:0.15rem 0 0;color:#64748B;font-size:0.83rem;">Adapted 7-item checklist (validation pending; not Dekker's original score), modifiers, override &amp; synthetic ML demos.</p>
+            </div>
+            <span class="pill pill-slate">Active: <strong id="headerActiveCaseLabel" style="margin-left:3px;">CASE-A</strong></span>
+          </div>
+
+          <!-- Fictional Patient & Surgery Profile -->
+          <details id="profileDetails" class="surface-card" open style="padding:1rem;margin-bottom:1rem;">
+            <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;color:#0F172A;display:flex;justify-content:space-between;align-items:center;">
+              <span>Fictional Patient &amp; Surgery Profile (Independent Drain &amp; Diversion Bifurcations)</span>
+              <span style="font-size:0.74rem;color:#64748B;">Expand / Collapse</span>
+            </summary>
+            <div style="margin-top:0.85rem;border-top:1px solid #E2E8F0;padding-top:0.85rem;">
+              <div class="grid-form">
+                <div><label class="text-xs font-semibold text-slate-600" for="pCaseId">Case ID</label><input id="pCaseId" class="field-input" type="text" /></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pName">Fictional Name</label><input id="pName" class="field-input" type="text" /></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pAge">Age</label><input id="pAge" class="field-input tabular-nums" type="number" min="0" max="120" /></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pSex">Sex</label><select id="pSex" class="field-select"><option value="unknown">Unknown</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pHeight">Height (cm)</label><input id="pHeight" class="field-input tabular-nums" type="number" step="0.1" /></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pWeight">Weight (kg)</label><input id="pWeight" class="field-input tabular-nums" type="number" step="0.1" /></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pBmi">BMI (kg/m²)</label><input id="pBmi" class="field-input tabular-nums" type="number" readonly style="background:#F8FAFC;" /></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pAsa">ASA</label><select id="pAsa" class="field-select"><option value="unknown">Unknown</option><option value="I">I</option><option value="II">II</option><option value="III">III</option><option value="IV">IV</option><option value="V">V</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pSmoking">Smoking</label><select id="pSmoking" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pDiabetes">Diabetes</label><select id="pDiabetes" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pCardiac">Cardiac</label><select id="pCardiac" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pHtn">HTN</label><select id="pHtn" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pCkd">CKD</label><select id="pCkd" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pIbd">IBD</label><select id="pIbd" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pPriorSurg">Prior Abd Surg</label><select id="pPriorSurg" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pRt">Radiotherapy</label><select id="pRt" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="pSteroids">Steroids</label><select id="pSteroids" class="field-select"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sCategory">Location</label><select id="sCategory" class="field-select"><option value="unknown">Unknown</option><option value="colonic">Colonic</option><option value="rectal">Rectal</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sExactSite">Exact Site</label><input id="sExactSite" class="field-input" type="text" /></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sUrgency">Urgency</label><select id="sUrgency" class="field-select"><option value="unknown">Unknown</option><option value="elective">Elective</option><option value="emergency">Emergency</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sApproach">Approach</label><select id="sApproach" class="field-select"><option value="unknown">Unknown</option><option value="open">Open</option><option value="laparoscopic">Laparoscopic</option><option value="robotic">Robotic</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sHeightCm">Height (cm)</label><div style="display:flex;gap:0.35rem;align-items:center;"><input id="sHeightCm" class="field-input tabular-nums" type="number" step="0.5" /><label style="font-size:0.72rem;"><input id="sHeightNa" type="checkbox" /> N/A</label></div></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sDatetime">Surgery Time</label><input id="sDatetime" class="field-input" type="text" /></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sDiversion">Diverting Stoma</label><select id="sDiversion" class="field-select"><option value="unknown">Unknown</option><option value="present">Present</option><option value="absent">Absent</option><option value="na">N/A</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sDrain">Surgical Drain</label><select id="sDrain" class="field-select"><option value="unknown">Unknown</option><option value="present">Present</option><option value="absent">Absent</option></select></div>
+                <div><label class="text-xs font-semibold text-slate-600" for="sDuration">Duration (min)</label><input id="sDuration" class="field-input tabular-nums" type="number" min="0" /></div>
+              </div>
+            </div>
+          </details>
+
+          <div class="grid-two-col">
+            <!-- Left: Checklist, Modifiers, Override, ML Demo -->
+            <div style="display:flex;flex-direction:column;gap:1rem;">
+              <div class="surface-card" style="padding:1.1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.6rem;">
+                  <h2 class="font-display" style="margin:0;font-size:1.02rem;font-weight:800;">Card A &amp; B — Adapted 7-Item Checklist</h2>
+                  <span id="checklistCompletionBadge" class="pill pill-slate tabular-nums">Assessed: 0 / 7</span>
+                </div>
+                <div style="font-size:0.74rem;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:0.4rem;">Card A — Preoperative Variables</div>
+                <div id="preopChecklistContainer" style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.8rem;"></div>
+                <div style="font-size:0.74rem;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:0.4rem;">Card B — Intraoperative Variables</div>
+                <div id="intraopChecklistContainer" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+              </div>
+
+              <div class="surface-card" style="padding:1.1rem;">
+                <h2 class="font-display" style="margin:0 0 0.2rem;font-size:1.02rem;font-weight:800;">Card C — Non-Scored Modifiers &amp; Override</h2>
+                <p style="margin:0 0 0.65rem;font-size:0.76rem;color:#64748B;">Modifiers never alter raw 0–7 score. Upgrade-only overrides require non-blank rationale.</p>
+                <div id="modifiersContainer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:0.45rem;margin-bottom:0.75rem;"></div>
+                <div id="modifierAdvisoryBanner" class="hidden" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:0.65rem;margin-bottom:0.75rem;color:#92400E;font-size:0.8rem;">
+                  <strong>Clinical Modifier Advisory:</strong> <span id="modifierAdvisoryList"></span> (Raw 0–7 score unchanged.)
+                </div>
+                <div style="border-top:1px solid #E2E8F0;padding-top:0.75rem;">
+                  <label for="overrideSelect" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.3rem;">Clinician Override</label>
+                  <select id="overrideSelect" class="field-select">
+                    <option value="auto">Auto (Calculated Prototype Tier)</option>
+                    <option value="upgrade_moderate">Upgrade to Moderate</option>
+                    <option value="upgrade_high">Upgrade to High</option>
+                  </select>
+                  <div id="overrideRationaleWrap" class="hidden" style="margin-top:0.55rem;">
+                    <label for="overrideRationale" style="display:block;font-size:0.78rem;font-weight:600;color:#92400E;margin-bottom:0.2rem;">Mandatory Clinical Rationale Note *</label>
+                    <textarea id="overrideRationale" class="field-textarea" placeholder="Document rationale for upgrading effective tier..."></textarea>
+                  </div>
+                  <div id="overrideBlockedAlert" class="hidden" style="margin-top:0.45rem;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:0.55rem;color:#991B1B;font-size:0.78rem;"></div>
+                </div>
+              </div>
+
+              <div id="mlDemoSection" class="surface-card" style="padding:1.1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.6rem;">
+                  <div>
+                    <h2 class="font-display" style="margin:0;font-size:1.02rem;font-weight:800;">Synthetic ML Demonstrations (Separate from Checklist)</h2>
+                    <p style="margin:0.1rem 0 0;font-size:0.76rem;color:#64748B;">L2 Logistic Regression on synthetic data only. Not clinical performance.</p>
+                  </div>
+                  <div style="display:flex;gap:0.4rem;">
+                    <button id="runPreopMlBtn" type="button" class="btn btn-navy btn-sm">Run Preop L2 Demo</button>
+                    <button id="runPostopMlBtn" type="button" class="btn btn-outline btn-sm">Run Postop L2 Demo</button>
+                  </div>
+                </div>
+                <div id="mlResultsPanel" style="font-size:0.8rem;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.75rem;">
+                  Click above to run synthetic preoperative (`AUROC 0.6991` vs `0.7168` Bayes ceiling) or postoperative (`AUROC 0.9612`) L2 model demonstrations.
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Radial Gauge + Handoff + JSON + Lock -->
+            <div style="display:flex;flex-direction:column;gap:1rem;">
+              <div class="surface-card" style="padding:1.15rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">
+                  <h2 class="font-display" style="margin:0;font-size:1.02rem;font-weight:800;">Adapted Prototype Assessment</h2>
+                  <span id="overrideActiveIndicator" class="pill pill-amber hidden">Surgeon Override Active</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;padding:0.65rem 0;">
+                  <svg id="riskGaugeSvg" width="210" height="132" viewBox="0 0 220 140" role="img" aria-labelledby="gaugeTitle gaugeDesc">
+                    <title id="gaugeTitle">Adapted 7-Item Prototype Score Gauge</title>
+                    <desc id="gaugeDesc">0 to 7 adapted prototype checklist radial gauge; not a probability gauge.</desc>
+                    <path d="M 28 118 A 82 82 0 0 1 192 118" fill="none" stroke="#E5E7EB" stroke-width="18" stroke-linecap="round"/>
+                    <path id="gaugeProgressArc" class="gauge-arc" d="M 28 118 A 82 82 0 0 1 192 118" fill="none" stroke="#0F172A" stroke-width="18" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="257.6"/>
+                    <text id="gaugeCenterValue" x="110" y="96" text-anchor="middle" class="font-display tabular-nums" font-size="32" font-weight="800" fill="#0F172A">0/7</text>
+                    <text x="110" y="122" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748B">NOT A PROBABILITY GAUGE</text>
+                  </svg>
+                  <p id="gaugeAriaText" style="margin:0.2rem 0 0;font-size:0.8rem;color:#475569;text-align:center;" aria-live="polite"></p>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-top:0.5rem;">
+                  <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:0.6rem;">
+                    <div style="font-size:0.7rem;color:#64748B;font-weight:700;text-transform:uppercase;">Calculated Tier</div>
+                    <div id="calculatedTierText" style="font-weight:800;font-size:0.92rem;margin-top:0.15rem;">Incomplete</div>
+                  </div>
+                  <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:0.6rem;">
+                    <div style="font-size:0.7rem;color:#64748B;font-weight:700;text-transform:uppercase;">Effective Tier</div>
+                    <div id="effectiveTierText" style="font-weight:800;font-size:0.92rem;margin-top:0.15rem;">Incomplete</div>
+                  </div>
+                </div>
+                <div style="margin-top:0.75rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:0.7rem;font-size:0.79rem;">
+                  <div id="tierAuditClaimText" style="margin-bottom:0.25rem;color:#334155;"></div>
+                  <div id="tierDiversionText" style="color:#64748B;"></div>
+                </div>
+              </div>
+
+              <div class="surface-card" style="padding:1.1rem;">
+                <h2 class="font-display" style="margin:0 0 0.55rem;font-size:1.02rem;font-weight:800;">Tab 3 Surveillance Calibration Handoff</h2>
+                <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:0.65rem;font-size:0.8rem;color:#14532D;margin-bottom:0.55rem;">
+                  <strong>Published Screening (den Dulk 2013):</strong> Modified DULK &ge;1 positive domain (97% sensitivity, 99.5% NPV in original cohort).
+                </div>
+                <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:0.65rem;font-size:0.8rem;color:#78350F;">
+                  <strong>Primary Proposed Marker:</strong> Drain-Fluid Amylase (not RGB).<br/>
+                  <strong>Optional pH Demo (Disabled by Default):</strong> 0.25 / 0.20 / 0.15 (<code>ref - curr</code>; no universal cutoff).
+                  <label style="display:flex;align-items:center;gap:0.4rem;margin-top:0.4rem;font-weight:600;cursor:pointer;">
+                    <input id="enablePhDemoToggle" type="checkbox" /> Enable optional fictional pH simulation in Tab 3
+                  </label>
+                </div>
+              </div>
+
+              <div class="surface-card" style="padding:1.1rem;">
+                <details id="jsonAccordion">
+                  <summary style="cursor:pointer;font-weight:700;font-size:0.86rem;display:flex;justify-content:space-between;align-items:center;">
+                    <span>Inspect Exported JSON State (<code>ANASTOSENSE_BASELINE_STATE</code>)</span>
+                    <button id="copyJsonBtn" type="button" class="btn btn-outline btn-sm">Copy</button>
+                  </summary>
+                  <pre id="exportedJsonPre" style="margin:0.7rem 0 0;background:#0F172A;color:#E2E8F0;padding:0.75rem;border-radius:8px;font-size:0.72rem;overflow-x:auto;max-height:220px;"></pre>
+                </details>
+                <div id="baselineVersionInfo" style="font-size:0.75rem;color:#64748B;margin:0.65rem 0;">No locked baseline version yet.</div>
+                <button id="lockBaselineBtn" type="button" class="btn btn-navy" style="width:100%;">Lock Baseline &amp; Continue →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 2: PREVENTION (EVIDENCE & INNOVATION HUB)                -->
+        <!-- ============================================================ -->
+        <section id="panelPrevention" role="tabpanel" aria-labelledby="tabBtnPrevention" class="hidden">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:0.75rem;margin-bottom:1rem;">
+            <div>
+              <span class="pill pill-teal">Educational Evidence &amp; Innovation Hub</span>
+              <h1 class="font-display" style="margin:0.35rem 0 0;font-size:1.35rem;font-weight:800;">Prevention — Optimise. Protect. Support Healing.</h1>
+              <p style="margin:0.15rem 0 0;color:#64748B;font-size:0.84rem;">No patient questionnaires, operative checklists, treatment instructions, risk calculators, or diagnostic alerts.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;" id="preventionSubNav">
+              <button type="button" class="btn btn-navy btn-sm" data-pview="home">Hub Home</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pview="phase:preoperative">Preoperative</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pview="phase:intraoperative">Intraoperative</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pview="phase:postoperative">Postoperative</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pview="library">Research Library</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pview="about">About</button>
+            </div>
+          </div>
+          <div id="preventionContentMount"></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 3: DIAGNOSIS (POST-OP SURVEILLANCE)                      -->
+        <!-- ============================================================ -->
+        <section id="panelDiagnosis" role="tabpanel" aria-labelledby="tabBtnDiagnosis" class="hidden">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem;margin-bottom:1rem;">
+            <div>
+              <h1 class="font-display" style="margin:0;font-size:1.35rem;font-weight:800;">Diagnosis — Postoperative Surveillance</h1>
+              <p style="margin:0.15rem 0 0;color:#64748B;font-size:0.83rem;">Primary proposed amylase, secondary local/systemic channels, clinical observations, Modified DULK, labs, imaging &amp; transparent synthetic state machine.</p>
+            </div>
+            <div id="lockedBaselineBanner" class="pill pill-slate">Locked Baseline: Pending</div>
+          </div>
+
+          <div id="drainBifurcationBanner" class="surface-card" style="padding:0.75rem 1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem;">
+            <div style="font-size:0.83rem;"><strong>Drain Pathway:</strong> <span id="drainBifurcationText"></span></div>
+            <span id="drainBifurcationBadge" class="pill pill-slate">Checking...</span>
+          </div>
+
+          <div class="grid-two-col" style="margin-bottom:1rem;">
+            <div style="display:flex;flex-direction:column;gap:1rem;">
+              <div class="surface-card" style="padding:1.1rem;border-left:4px solid #0D9488;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.55rem;">
+                  <span class="pill pill-teal">1. Primary Proposed Marker</span>
+                  <span id="amylaseStatusPill" class="pill pill-amber">Unavailable</span>
+                </div>
+                <h2 class="font-display" style="margin:0 0 0.25rem;font-size:1.08rem;font-weight:800;">Drain-Fluid Amylase (DFA)</h2>
+                <div id="amylaseValueDisplay" class="font-display tabular-nums" style="font-size:1.55rem;font-weight:800;color:#0F172A;">Unavailable</div>
+                <p id="amylaseMessageDisplay" style="margin:0.25rem 0 0.6rem;font-size:0.8rem;color:#475569;"></p>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+                  <span class="pill pill-slate">Assay Validated: False</span>
+                  <span class="pill pill-slate">405nm Interface: Disabled</span>
+                </div>
+                <ul id="amylaseLimitationsList" style="margin:0 0 0.7rem;padding-left:1.1rem;font-size:0.76rem;color:#64748B;"></ul>
+                <div style="display:flex;gap:0.4rem;flex-wrap:wrap;border-top:1px solid #F1F5F9;padding-top:0.65rem;">
+                  <input id="manualAssayInput" class="field-input tabular-nums" style="flex:1;min-width:95px;min-height:36px;" type="number" step="0.1" min="0" placeholder="Fictional U/L" />
+                  <select id="manualAssayStatus" class="field-select" style="width:auto;min-height:36px;">
+                    <option value="fictional_manual_lab">Fictional Manual Lab</option>
+                    <option value="simulated_assay">Simulated Assay</option>
+                    <option value="unavailable">Unavailable</option>
+                  </select>
+                  <button id="saveAssayBtn" type="button" class="btn btn-navy btn-sm">Save Assay</button>
+                </div>
+              </div>
+
+              <div class="surface-card" style="padding:1.1rem;">
+                <span class="pill pill-navy">Integrated Research Summary</span>
+                <h2 class="font-display" style="margin:0.35rem 0 0.55rem;font-size:1.02rem;font-weight:800;">Transparent Scenario State Machine</h2>
+                <div id="integratedSummaryMount" style="font-size:0.82rem;"></div>
+              </div>
+
+              <div id="hardwareSimulatorSection" class="surface-card" style="padding:1.1rem;">
+                <span class="pill pill-teal">ESP32 / Python Deterministic Stream</span>
+                <h2 class="font-display" style="margin:0.35rem 0 0.55rem;font-size:1.02rem;font-weight:800;">IoT Simulator &amp; Device Management</h2>
+                <div id="simulatorMount" style="font-size:0.81rem;"></div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:1rem;">
+              <div class="surface-card" style="padding:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
+                  <span style="font-size:0.88rem;font-weight:700;color:#0F172A;">2. Secondary Local Channel (TCS34725, Turbidity, Output)</span>
+                  <span id="localChannelBadge" class="pill pill-slate">Simulated</span>
+                </div>
+                <div id="localMarkersContent" style="font-size:0.82rem;"></div>
+              </div>
+
+              <div class="surface-card" style="padding:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                  <h2 class="font-display" style="margin:0;font-size:0.98rem;font-weight:800;">3. Secondary Systemic Physiology</h2>
+                  <span class="pill pill-amber">Not Certified Vital Monitor</span>
+                </div>
+                <div id="systemicMarkersContent" style="font-size:0.81rem;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-cards-2" style="margin-bottom:1rem;">
+            <div class="surface-card" style="padding:1.05rem;">
+              <span class="pill pill-slate">4. Clinical Observations</span>
+              <h2 class="font-display" style="margin:0.3rem 0 0.55rem;font-size:1rem;font-weight:800;">Manual Bedside Observations</h2>
+              <div id="clinicalObsFormMount" style="font-size:0.81rem;"></div>
+            </div>
+            <div class="surface-card" style="padding:1.05rem;">
+              <span class="pill pill-green">5. Modified DULK (4 Domains)</span>
+              <h2 class="font-display" style="margin:0.3rem 0 0.55rem;font-size:1rem;font-weight:800;">Screening Tracker (&ge;1 Positive Domain)</h2>
+              <div id="modifiedDulkMount" style="font-size:0.81rem;"></div>
+            </div>
+          </div>
+
+          <div class="grid-cards-2" style="margin-bottom:1rem;">
+            <div class="surface-card" style="padding:1.05rem;">
+              <span class="pill pill-slate">6. Laboratory Investigations</span>
+              <h2 class="font-display" style="margin:0.3rem 0 0.55rem;font-size:1rem;font-weight:800;">Inflammatory Panel &amp; SIRI / PLR / NLR</h2>
+              <div id="labsMount" style="font-size:0.81rem;"></div>
+            </div>
+            <div class="surface-card" style="padding:1.05rem;">
+              <span class="pill pill-slate">7. Fictional Imaging Report</span>
+              <h2 class="font-display" style="margin:0.3rem 0 0.55rem;font-size:1rem;font-weight:800;">CT Findings (No Automated Diagnosis)</h2>
+              <div id="imagingMount" style="font-size:0.81rem;"></div>
+            </div>
+          </div>
+
+          <div class="surface-card" style="padding:1.05rem;">
+            <h2 class="font-display" style="margin:0 0 0.5rem;font-size:1rem;font-weight:800;">9. Surveillance &amp; Audit Timeline</h2>
+            <div id="timelineMount" style="font-size:0.81rem;"></div>
+          </div>
+        </section>
+
+        <!-- Persistent Governance Footer matching Image 1 subtle baseline -->
+        <footer style="margin-top:1.75rem;padding-top:0.9rem;border-top:1px solid #E2E8F0;font-size:0.75rem;color:#64748B;">
+          Research prototype · Fictional cases and engineering demonstration data · Not a validated medical device, autonomous diagnostic system or substitute for professional clinical judgement.
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Image 3: Home | Predict | Prevent | Monitor | More) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" id="bnavHome" class="bottom-nav-btn is-active" data-nav="overview">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" id="bnavPredict" class="bottom-nav-btn" data-jump-tab="prediction">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+      <span>Predict</span>
+    </button>
+    <button type="button" id="bnavPrevent" class="bottom-nav-btn" data-jump-tab="prevention">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>
+      <span>Prevent</span>
+    </button>
+    <button type="button" id="bnavMonitor" class="bottom-nav-btn" data-jump-tab="diagnosis">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><polyline points="7 13 10 10 13 14 17 9"/></svg>
+      <span>Monitor</span>
+    </button>
+    <button type="button" id="bnavMore" class="bottom-nav-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="15" x2="14" y2="15"/></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <div id="toastEl" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="svgModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="svgModalTitle">
+    <div class="modal-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h3 id="svgModalTitle" class="font-display" style="margin:0;font-size:1.1rem;font-weight:700;">Enlarged Medical Diagram</h3>
+        <button id="closeSvgModalBtn" type="button" class="btn btn-outline btn-sm">Close</button>
+      </div>
+      <div id="svgModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ANASTOSENSE_BASELINE_STATE';
+      const STATE_VERSION = '1.0.0';
+
+      const CHECKLIST_DEFS = [
+        { key: 'male_sex', card: 'preop', label: 'Male sex (+1 pt)' },
+        { key: 'bmi_ge_25', card: 'preop', label: 'BMI >= 25 kg/m² (+1 pt)' },
+        { key: 'anastomosis_lt_10cm', card: 'preop', label: 'Anastomosis < 10 cm from anal verge (+1 pt)' },
+        { key: 'cardiac_disease', card: 'preop', label: 'Cardiac disease: IHD, CCF, or treated arrhythmia (+1 pt)' },
+        { key: 'diabetes', card: 'preop', label: 'Diabetes mellitus (+1 pt)' },
+        { key: 'intraop_complications', card: 'intraop', label: 'Intraoperative complications: bleeding > 200 mL, enterotomy, or technical difficulty (+1 pt)' },
+        { key: 'transfusion_gt_2', card: 'intraop', label: 'Intraoperative blood transfusion > 2 units (+1 pt)' }
+      ];
+
+      const MODIFIER_DEFS = [
+        { key: 'neoadjuvant_radiotherapy', label: 'Neoadjuvant radiotherapy' },
+        { key: 'operation_gt_3h', label: 'Operation > 3h (prototype flag, not McDermott >4h)' },
+        { key: 'incomplete_doughnut_or_air_leak', label: 'Incomplete stapler doughnut / positive air-leak test' },
+        { key: 'low_albumin', label: 'Low albumin / nutrition concern (optional)' },
+        { key: 'emergency_surgery', label: 'Emergency surgery (optional)' },
+        { key: 'contamination', label: 'Operative contamination (optional)' },
+        { key: 'vasopressors', label: 'Vasopressors used (optional)' },
+        { key: 'perfusion_concern', label: 'Perfusion concern (optional)' },
+        { key: 'tension_concern', label: 'Tension concern (optional)' }
+      ];
+
+      const OFFLINE_FALLBACK_CASES = {
+        BLANK: {
+          patient: { case_id: 'CASE-NEW', fictional_name: 'New Fictional Case', age: null, sex: 'unknown', height_cm: null, weight_kg: null, bmi: null, smoking: 'unknown', diabetes: 'unknown', cardiac_disease: 'unknown', hypertension: 'unknown', ckd: 'unknown', ibd: 'unknown', prior_abdominal_surgery: 'unknown', radiotherapy: 'unknown', steroids_immunosuppression: 'unknown', asa_grade: 'unknown' },
+          surgery: { anastomosis_category: 'unknown', exact_site: '', urgency: 'unknown', approach: 'unknown', anastomotic_height_cm: null, anastomotic_height_na: false, surgery_datetime: '', diverting_stoma: 'unknown', drain_present: 'unknown', operative_duration_min: null },
+          items: { male_sex: 'unknown', bmi_ge_25: 'unknown', anastomosis_lt_10cm: 'unknown', cardiac_disease: 'unknown', diabetes: 'unknown', intraop_complications: 'unknown', transfusion_gt_2: 'unknown' },
+          modifiers: { neoadjuvant_radiotherapy: false, operation_gt_3h: false, incomplete_doughnut_or_air_leak: false, low_albumin: false, emergency_surgery: false, contamination: false, vasopressors: false, perfusion_concern: false, tension_concern: false },
+          override_choice: 'auto', override_rationale: ''
+        }
+      };
+
+      const appState = {
+        backendOnline: false, activeView: 'overview', activeCaseId: 'CASE-A', dirty: false,
+        casesMap: {}, patient: {}, surgery: {},
+        items: { ...OFFLINE_FALLBACK_CASES.BLANK.items },
+        modifiers: { ...OFFLINE_FALLBACK_CASES.BLANK.modifiers },
+        overrideChoice: 'auto', overrideRationale: '', optionalPhEnabled: false,
+        lockedBaseline: null, baselineVersions: [], preventionData: null, evidenceRefs: [],
+        preventionView: 'home', libQuery: '', libPhase: 'all', libEvidenceType: 'all',
+        surveillance: null, timeline: [], simTimer: null, simStep: 3, simScenario: 'stable', simIntervalSec: 3, simSeed: 42
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toastEl');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 4200);
+      }
+
+      async function apiFetch(url, options = {}) {
+        const res = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options });
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try { const err = await res.json(); detail = err.detail || detail; } catch (_) {}
+          throw new Error(detail);
+        }
+        return res.json();
+      }
+
+      function computeChecklistClient() {
+        const vals = Object.values(appState.items);
+        const confirmed = vals.filter(v => v === 'yes').length;
+        const negatives = vals.filter(v => v === 'no').length;
+        const unknownCount = vals.filter(v => v === 'unknown').length;
+        const assessedCount = confirmed + negatives;
+        const minScore = confirmed;
+        const maxScore = confirmed + unknownCount;
+
+        let assessmentStatus = unknownCount > 0 ? 'incomplete' : 'complete';
+        let rawScore = assessmentStatus === 'complete' ? confirmed : null;
+        let calcTier = 'incomplete';
+        if (rawScore !== null) calcTier = rawScore <= 3 ? 'low' : (rawScore <= 5 ? 'moderate' : 'high');
+
+        const rank = { low: 1, moderate: 2, high: 3 };
+        let effectiveTier = calcTier;
+        let overrideActive = false;
+        let blockedReason = null;
+        const rationale = (appState.overrideRationale || '').trim();
+
+        if (appState.overrideChoice !== 'auto') {
+          if (assessmentStatus === 'incomplete') blockedReason = 'Incomplete assessment cannot be converted into a validated final tier via override.';
+          else if (!rationale) blockedReason = 'Mandatory non-blank Clinical Rationale Note is required.';
+          else {
+            const target = appState.overrideChoice === 'upgrade_moderate' ? 'moderate' : 'high';
+            if (rank[target] < rank[calcTier]) blockedReason = `Only upgrades are allowed (cannot downgrade '${calcTier}' to '${target}').`;
+            else { effectiveTier = target; overrideActive = true; }
+          }
+        }
+        const activeMods = MODIFIER_DEFS.filter(m => appState.modifiers[m.key]).map(m => m.label);
+        return { assessmentStatus, assessedCount, unknownCount, confirmed, minScore, maxScore, rawScore, calcTier, effectiveTier, overrideActive, blockedReason, activeMods };
+      }
+
+      function buildExportJsonObject() {
+        const evalObj = computeChecklistClient();
+        const phThresh = { low: 0.25, moderate: 0.20, high: 0.15, incomplete: 0.25 }[evalObj.effectiveTier] || 0.25;
+        return {
+          schema_version: STATE_VERSION,
+          case_id: appState.patient.case_id || appState.activeCaseId,
+          baseline_id: appState.lockedBaseline ? appState.lockedBaseline.baseline_id : 'PREVIEW_UNSAVED',
+          assessment_status: evalObj.assessmentStatus,
+          data_source: 'synthetic',
+          clinical_use: false,
+          surgery: { location: appState.surgery.anastomosis_category || 'unknown', urgency: appState.surgery.urgency || 'unknown', drain_present: appState.surgery.drain_present || 'unknown', diverting_stoma: appState.surgery.diverting_stoma || 'unknown' },
+          risk_assessment: {
+            model_id: 'adapted_prototype_7_item', clinical_validation: false, raw_score: evalObj.rawScore, maximum_score: 7,
+            calculated_tier: evalObj.calcTier, effective_tier: evalObj.effectiveTier, items: { ...appState.items }, modifiers: { ...appState.modifiers },
+            override: { active: evalObj.overrideActive, choice: appState.overrideChoice, rationale: (appState.overrideRationale || '').trim() || null, timestamp: evalObj.overrideActive ? (appState.lockedBaseline?.risk_assessment?.override?.timestamp || new Date().toISOString()) : null }
+          },
+          surveillance_configuration: {
+            primary_proposed_marker: 'drain_fluid_amylase', modified_dulk_screening_threshold: 1,
+            optional_ph_demo: { enabled: Boolean(appState.optionalPhEnabled), decline_threshold: phThresh, direction_rule: 'reference_minus_current', clinically_validated: false }
+          },
+          locked_at: appState.lockedBaseline ? appState.lockedBaseline.locked_at : null
+        };
+      }
+
+      function renderPredictionEvaluations() {
+        const ev = computeChecklistClient();
+        $('checklistCompletionBadge').textContent = `Assessed: ${ev.assessedCount} / 7 (${ev.confirmed} pos, range ${ev.minScore}–${ev.maxScore})`;
+
+        const totalLen = 257.6;
+        const scoreVal = ev.rawScore !== null ? ev.rawScore : ev.confirmed;
+        const frac = Math.min(1, Math.max(0, scoreVal / 7));
+        const offset = String((totalLen * (1 - frac)).toFixed(2));
+        const valText = ev.rawScore !== null ? `${ev.rawScore}/7` : `? (${ev.confirmed}+)`;
+        const tierColors = { incomplete: '#64748B', low: '#0F172A', moderate: '#B45309', high: '#B91C1C' };
+        const tierLabels = { incomplete: 'Incomplete (Grey)', low: 'Low (0–3 Green)', moderate: 'Moderate (4–5 Amber)', high: 'High (6–7 Red)' };
+
+        // Sync Tab 1 Gauge + Desktop Overview Gauge + Mobile Overview Gauge
+        [$('gaugeProgressArc'), $('ovGaugeArc'), $('mobGaugeArc')].forEach(arc => {
+          if (arc) { arc.setAttribute('stroke-dashoffset', offset); arc.setAttribute('stroke', tierColors[ev.effectiveTier]); }
+        });
+        $('gaugeCenterValue').textContent = valText;
+        $('ovGaugeValue').textContent = valText;
+        $('mobGaugeValue').textContent = valText;
+
+        $('gaugeAriaText').textContent = ev.assessmentStatus === 'incomplete'
+          ? `Incomplete checklist (${ev.unknownCount} unknown): ${ev.confirmed} confirmed positives, possible range ${ev.minScore}–${ev.maxScore}.`
+          : `Complete adapted checklist score ${ev.rawScore}/7. Calculated tier: ${ev.calcTier}; Effective tier: ${ev.effectiveTier}.`;
+
+        $('calculatedTierText').textContent = tierLabels[ev.calcTier];
+        $('calculatedTierText').style.color = ev.calcTier === 'low' ? '#15803D' : tierColors[ev.calcTier];
+        $('effectiveTierText').textContent = tierLabels[ev.effectiveTier];
+        $('effectiveTierText').style.color = ev.effectiveTier === 'low' ? '#15803D' : tierColors[ev.effectiveTier];
+
+        const claims = {
+          low: '~3% supplied audit claim (unverified for this adapted checklist; not a patient probability).',
+          moderate: '~8% supplied audit claim (unverified for this adapted checklist; not a patient probability).',
+          high: '~20% supplied audit claim (unverified for this adapted checklist; not a patient probability).',
+          incomplete: 'No final tier or unverified audit rate while items remain unknown.'
+        };
+        const diversionCtx = {
+          low: 'Educational diversion context only: routine diverting stoma generally avoided; no automated stoma recommendation.',
+          moderate: 'Educational diversion context only: surgical team evaluates diversion individually; diversion may mitigate consequences, not guarantee prevention.',
+          high: 'Educational diversion context only: diverting stoma discussed in literature to mitigate Grade C sepsis, not guarantee leak prevention.',
+          incomplete: 'Complete all applicable checklist fields to view prototype tier context.'
+        };
+        $('tierAuditClaimText').textContent = claims[ev.effectiveTier];
+        $('tierDiversionText').textContent = diversionCtx[ev.effectiveTier];
+
+        if (ev.activeMods.length > 0) { $('modifierAdvisoryBanner').classList.remove('hidden'); $('modifierAdvisoryList').textContent = ev.activeMods.join('; '); }
+        else $('modifierAdvisoryBanner').classList.add('hidden');
+
+        $('overrideRationaleWrap').classList.toggle('hidden', appState.overrideChoice === 'auto');
+        $('overrideActiveIndicator').classList.toggle('hidden', !ev.overrideActive);
+        if (ev.blockedReason) { $('overrideBlockedAlert').textContent = ev.blockedReason; $('overrideBlockedAlert').classList.remove('hidden'); }
+        else $('overrideBlockedAlert').classList.add('hidden');
+
+        $('exportedJsonPre').textContent = JSON.stringify(buildExportJsonObject(), null, 2);
+      }
+
+      function renderChecklistInputs() {
+        const buildRow = (def) => {
+          const cur = appState.items[def.key] || 'unknown';
+          return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.5rem 0.65rem;border:1px solid #E2E8F0;border-radius:9px;background:#F8FAFC;"><span style="font-size:0.82rem;font-weight:500;color:#0F172A;flex:1;min-width:190px;">${def.label}</span><div class="tri-group" role="group" aria-label="${def.label}">${['yes', 'no', 'unknown', 'na'].map(v => `<button type="button" class="tri-btn" data-chk-key="${def.key}" data-val="${v}" aria-pressed="${cur === v}">${v === 'na' ? 'N/A' : v.charAt(0).toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>`;
+        };
+        $('preopChecklistContainer').innerHTML = CHECKLIST_DEFS.filter(d => d.card === 'preop').map(buildRow).join('');
+        $('intraopChecklistContainer').innerHTML = CHECKLIST_DEFS.filter(d => d.card === 'intraop').map(buildRow).join('');
+        $('modifiersContainer').innerHTML = MODIFIER_DEFS.map(m => `<label style="display:flex;align-items:flex-start;gap:0.45rem;padding:0.42rem 0.55rem;border:1px solid #E2E8F0;border-radius:8px;font-size:0.78rem;cursor:pointer;background:#F8FAFC;"><input type="checkbox" data-mod-key="${m.key}" ${appState.modifiers[m.key] ? 'checked' : ''} style="margin-top:2px;"/><span>${m.label}</span></label>`).join('');
+      }
+
+      function syncProfileFormFromState() {
+        const p = appState.patient, s = appState.surgery;
+        const cid = p.case_id || appState.activeCaseId;
+        const cat = (s.anastomosis_category || 'unknown').replace(/^\w/, c => c.toUpperCase());
+        const dr = s.drain_present === 'present' ? 'Drain present' : (s.drain_present === 'absent' ? 'No drain' : 'Drain unknown');
+        const pod = appState.surveillance?.laboratories?.latest?.pod ?? 2;
+
+        $('kpiActiveCase').textContent = cid;
+        $('ovCaseMeta').textContent = `${cid} · ${cat} · POD ${pod}`;
+        $('mobSubtitle').textContent = `Fictional case ${cid}`;
+        $('mobPodLabel').textContent = `POD ${pod}`;
+        $('mobCaseMeta').textContent = `${cat} · ${dr}`;
+
+        $('pCaseId').value = p.case_id || '';
+        $('pName').value = p.fictional_name || '';
+        $('pAge').value = p.age ?? '';
+        $('pSex').value = p.sex || 'unknown';
+        $('pHeight').value = p.height_cm ?? '';
+        $('pWeight').value = p.weight_kg ?? '';
+        $('pBmi').value = p.bmi ?? '';
+        $('pAsa').value = p.asa_grade || 'unknown';
+        $('pSmoking').value = p.smoking || 'unknown';
+        $('pDiabetes').value = p.diabetes || 'unknown';
+        $('pCardiac').value = p.cardiac_disease || 'unknown';
+        $('pHtn').value = p.hypertension || 'unknown';
+        $('pCkd').value = p.ckd || 'unknown';
+        $('pIbd').value = p.ibd || 'unknown';
+        $('pPriorSurg').value = p.prior_abdominal_surgery || 'unknown';
+        $('pRt').value = p.radiotherapy || 'unknown';
+        $('pSteroids').value = p.steroids_immunosuppression || 'unknown';
+
+        $('sCategory').value = s.anastomosis_category || 'unknown';
+        $('sExactSite').value = s.exact_site || '';
+        $('sUrgency').value = s.urgency || 'unknown';
+        $('sApproach').value = s.approach || 'unknown';
+        $('sHeightNa').checked = Boolean(s.anastomotic_height_na);
+        $('sHeightCm').value = s.anastomotic_height_na ? '' : (s.anastomotic_height_cm ?? '');
+        $('sHeightCm').disabled = Boolean(s.anastomotic_height_na);
+        $('sDatetime').value = s.surgery_datetime || '';
+        $('sDiversion').value = s.diverting_stoma || 'unknown';
+        $('sDrain').value = s.drain_present || 'unknown';
+        $('sDuration').value = s.operative_duration_min ?? '';
+
+        $('overrideSelect').value = appState.overrideChoice || 'auto';
+        $('overrideRationale').value = appState.overrideRationale || '';
+        $('enablePhDemoToggle').checked = Boolean(appState.optionalPhEnabled);
+        $('headerActiveCaseLabel').textContent = cid;
+      }
+
+      function getMedicalSvg(svgId, title) {
+        const svgs = {
+          'featured-hydrogel': `<svg viewBox="0 0 760 280" width="100%" style="max-height:290px;background:#F8FAFC;border-radius:10px;border:1px solid #E2E8F0;" role="img" aria-label="${title}"><title>${title}</title><rect x="35" y="75" width="215" height="120" rx="16" fill="#FEE2E2" stroke="#991B1B" stroke-width="2.5"/><rect x="45" y="95" width="205" height="80" rx="8" fill="#FFF1F2" stroke="#FCA5A5" stroke-width="1.5"/><rect x="260" y="75" width="215" height="120" rx="16" fill="#FEE2E2" stroke="#991B1B" stroke-width="2.5"/><rect x="260" y="95" width="195" height="80" rx="8" fill="#FFF1F2" stroke="#FCA5A5" stroke-width="1.5"/><line x1="255" y1="72" x2="255" y2="198" stroke="#0F172A" stroke-width="3" stroke-dasharray="6 4"/><path d="M 220 66 Q 255 54 290 66 L 290 80 Q 255 72 220 80 Z" fill="#0D9488" fill-opacity="0.72" stroke="#115E59" stroke-width="2"/><path d="M 220 190 Q 255 198 290 190 L 290 204 Q 255 216 220 204 Z" fill="#0D9488" fill-opacity="0.72" stroke="#115E59" stroke-width="2"/><circle cx="255" cy="70" r="18" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-dasharray="3 2"/><line x1="273" y1="65" x2="505" y2="55" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="505" y="28" width="230" height="222" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><text x="620" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Magnified Interface (Conceptual)</text><rect x="525" y="68" width="190" height="44" rx="6" fill="#99F6E4" stroke="#0D9488" stroke-width="2"/><text x="620" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#115E59">1. Hydrogel Polymer Matrix</text><rect x="525" y="114" width="190" height="22" fill="#FEF3C7" stroke="#B45309" stroke-width="1.2"/><text x="620" y="129" text-anchor="middle" font-size="10" font-weight="600" fill="#92400E">2. Wet-Tissue Adhesion Zone</text><rect x="525" y="138" width="190" height="48" rx="6" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.5"/><text x="620" y="166" text-anchor="middle" font-size="11" font-weight="600" fill="#7F1D1D">3. Serosal / Submucosal Wall</text><text x="620" y="210" text-anchor="middle" font-size="10" fill="#475569">4. Barrier &amp; Compliance Concept</text><text x="620" y="228" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">EXPERIMENTAL / PRECLINICAL ONLY</text><circle cx="135" cy="135" r="12" fill="#0F172A"/><text x="135" y="139" text-anchor="middle" fill="#FFF" font-size="11" font-weight="700">A</text><text x="135" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Proximal Bowel Lumen</text><circle cx="375" cy="135" r="12" fill="#0F172A"/><text x="375" y="139" text-anchor="middle" fill="#FFF" font-size="11" font-weight="700">B</text><text x="375" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Distal Bowel Segment</text><text x="255" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#0D9488">Anastomotic Line + Hydrogel Layer</text></svg>`,
+          'phase-preop': `<svg viewBox="0 0 360 140" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="360" height="140" rx="10" fill="#F0FDFA"/><circle cx="80" cy="70" r="34" fill="#CCFBF1" stroke="#0D9488" stroke-width="2.5"/><text x="80" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#115E59">Nutrition</text><circle cx="180" cy="70" r="34" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/><text x="180" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#075985">O₂ / Metabolic</text><circle cx="280" cy="70" r="34" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/><text x="280" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">Microbiome</text></svg>`,
+          'phase-intraop': `<svg viewBox="0 0 360 140" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="360" height="140" rx="10" fill="#F8FAFC"/><rect x="28" y="34" width="90" height="72" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/><text x="73" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">ICG Perfusion</text><rect x="135" y="34" width="90" height="72" rx="10" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="180" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">Reinforcement</text><rect x="242" y="34" width="90" height="72" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/><text x="287" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#115E59">Biomaterials</text></svg>`,
+          'phase-postop': `<svg viewBox="0 0 360 140" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="360" height="140" rx="10" fill="#F0F9FF"/><path d="M35 95 C90 95, 110 45, 180 45 C250 45, 270 95, 325 95" fill="none" stroke="#0D9488" stroke-width="4"/><circle cx="80" cy="76" r="10" fill="#0F172A"/><text x="80" y="116" text-anchor="middle" font-size="10.5" font-weight="600">Early Nutrition</text><circle cx="180" cy="45" r="10" fill="#0D9488"/><text x="180" y="116" text-anchor="middle" font-size="10.5" font-weight="600">ERAS Balance</text><circle cx="280" cy="76" r="10" fill="#B45309"/><text x="280" y="116" text-anchor="middle" font-size="10.5" font-weight="600">Regenerative</text></svg>`,
+          'topic-preop-nutrition': `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="640" height="220" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/><path d="M40 120 Q80 65 120 120 Q160 65 200 120 Q240 65 280 120" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2.5"/><text x="160" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">1. Mucosal Villus Absorption</text><line x1="295" y1="105" x2="365" y2="105" stroke="#0D9488" stroke-width="3"/><rect x="390" y="55" width="210" height="105" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/><text x="495" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#115E59">2. Amino Acid &amp; Albumin Pool</text><text x="495" y="115" text-anchor="middle" font-size="11" fill="#334155">3. Fibroblast Collagen Synthesis</text><text x="495" y="140" text-anchor="middle" font-size="11" font-weight="600" fill="#15803D">Supports Tensile Strength</text></svg>`,
+          'topic-preop-metabolic': `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="640" height="220" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/><rect x="30" y="30" width="270" height="160" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="2"/><text x="165" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">1. Optimised Oxygenation</text><path d="M55 110 H275" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/><text x="165" y="155" text-anchor="middle" font-size="11" fill="#14532D">Adequate Hb + Submucosal Perfusion</text><rect x="340" y="30" width="270" height="160" rx="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2"/><text x="475" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">2. Hypoxic / Vasoconstricted</text><path d="M365 110 H585" stroke="#991B1B" stroke-width="3" stroke-dasharray="6 4"/><text x="475" y="155" text-anchor="middle" font-size="11" fill="#7F1D1D">Smoking / Anaemia / Glycaemic Stress</text></svg>`,
+          'topic-preop-microbiome': `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="640" height="220" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/><rect x="35" y="30" width="570" height="58" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/><text x="320" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">1. Intestinal Lumen (Commensal vs Collagen-Degrading Bacteria)</text><rect x="35" y="94" width="570" height="40" fill="#FECACA" stroke="#B91C1C" stroke-width="1.5"/><text x="320" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="#7F1D1D">2. Mucosal Barrier &amp; Epithelial Layer</text><rect x="35" y="140" width="570" height="52" rx="8" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/><text x="320" y="170" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">3. Submucosal Collagen Matrix (Preclinical Target)</text></svg>`,
+          'topic-intraop-perfusion': `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="640" height="220" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/><rect x="30" y="30" width="265" height="160" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><text x="162" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">1. Conventional White-Light View</text><rect x="65" y="80" width="195" height="58" rx="10" fill="#FCA5A5" stroke="#991B1B" stroke-width="2"/><rect x="345" y="30" width="265" height="160" rx="10" fill="#0F172A" stroke="#0D9488" stroke-width="2"/><text x="477" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#99F6E4">2. Near-Infrared ICG Fluorescence</text><rect x="380" y="80" width="135" height="58" rx="10" fill="#10B981"/><rect x="515" y="80" width="60" height="58" rx="10" fill="#334155"/></svg>`,
+          'topic-intraop-reinforcement': `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="640" height="220" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/><rect x="30" y="38" width="180" height="144" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/><text x="120" y="65" text-anchor="middle" font-size="12" font-weight="700">1. Collagen Patch</text><rect x="65" y="85" width="110" height="35" rx="4" fill="#FDE68A" stroke="#B45309"/><rect x="230" y="38" width="180" height="144" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/><text x="320" y="65" text-anchor="middle" font-size="12" font-weight="700">2. Fibrin Sealant</text><path d="M265 102 Q320 82 375 102 Q320 122 265 102 Z" fill="#CCFBF1" stroke="#0D9488"/><rect x="430" y="38" width="180" height="144" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/><text x="520" y="65" text-anchor="middle" font-size="12" font-weight="700">3. Bioabsorbable Mesh</text><rect x="465" y="85" width="110" height="35" rx="4" fill="#E0E7FF" stroke="#4338CA" stroke-dasharray="4 2"/></svg>`,
+          'topic-postop-nutrition': `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="640" height="220" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/><rect x="40" y="55" width="160" height="105" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/><text x="120" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#115E59">1. Early Oral / Enteral</text><rect x="250" y="55" width="160" height="105" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><text x="330" y="102" text-anchor="middle" font-size="12" font-weight="700">2. Tight Junctions</text><rect x="460" y="55" width="145" height="105" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/><text x="532" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">3. Anabolic Repair</text></svg>`,
+          'topic-postop-eras': `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="640" height="220" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/><circle cx="320" cy="110" r="68" fill="#FFFFFF" stroke="#0D9488" stroke-width="3" stroke-dasharray="6 4"/><text x="320" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">ERAS Multimodal</text><rect x="55" y="38" width="165" height="44" rx="8" fill="#E0F2FE" stroke="#0284C7"/><text x="137" y="64" text-anchor="middle" font-size="11" font-weight="700">1. Fluid Balance</text><rect x="420" y="38" width="165" height="44" rx="8" fill="#DCFCE7" stroke="#15803D"/><text x="502" y="64" text-anchor="middle" font-size="11" font-weight="700">2. Early Mobilisation</text><rect x="55" y="138" width="165" height="44" rx="8" fill="#FEF3C7" stroke="#B45309"/><text x="137" y="164" text-anchor="middle" font-size="11" font-weight="700">3. Opioid-Sparing</text><rect x="420" y="138" width="165" height="44" rx="8" fill="#CCFBF1" stroke="#0D9488"/><text x="502" y="164" text-anchor="middle" font-size="11" font-weight="700">4. Motility Return</text></svg>`,
+          'topic-postop-regenerative': `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${title}"><title>${title}</title><rect width="640" height="220" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/><circle cx="130" cy="110" r="50" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="130" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">1. Extracellular</text><text x="130" y="122" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">Vesicles</text><rect x="275" y="55" width="320" height="110" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><text x="435" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">2. Angiogenesis &amp; Matrix Remodelling</text><text x="435" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">PRECLINICAL ONLY</text></svg>`
+        };
+        svgs['topic-intraop-biomaterials'] = svgs['featured-hydrogel'];
+        return svgs[svgId] || svgs['phase-intraop'];
+      }
+
+      function renderPreventionTab() {
+        const mount = $('preventionContentMount');
+        if (!appState.preventionData) { mount.innerHTML = '<div class="surface-card" style="padding:1.25rem;">Loading Prevention Evidence Hub...</div>'; return; }
+        const data = appState.preventionData, view = appState.preventionView || 'home';
+        document.querySelectorAll('#preventionSubNav button').forEach(btn => {
+          const isAct = btn.dataset.pview === view || (view.startsWith('topic:') && btn.dataset.pview === 'home');
+          btn.className = isAct ? 'btn btn-navy btn-sm' : 'btn btn-outline btn-sm';
+        });
+
+        if (view === 'home') {
+          mount.innerHTML = `
+            <div class="grid-cards-3" style="margin-bottom:1.1rem;">${data.phases.map(ph => `<article class="surface-card" style="padding:1rem;display:flex;flex-direction:column;justify-content:space-between;gap:0.75rem;"><div>${getMedicalSvg(ph.svg_id, ph.title)}<h2 class="font-display" style="margin:0.65rem 0 0.25rem;font-size:1.02rem;font-weight:800;">${ph.title}</h2><p style="margin:0;font-size:0.8rem;color:#475569;">${ph.summary}</p></div><button type="button" class="btn btn-navy btn-sm" data-pnav="phase:${ph.phase_id}">Explore Phase (3 Topics) →</button></article>`).join('')}</div>
+            <div class="surface-card" style="padding:1.15rem;margin-bottom:1.1rem;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;"><div><span class="pill pill-amber">${data.featured_hydrogel.badge}</span><h2 class="font-display" style="margin:0.3rem 0 0;font-size:1.12rem;font-weight:800;">${data.featured_hydrogel.title}</h2></div><button type="button" class="btn btn-outline btn-sm" data-enlarge-svg="featured-hydrogel" data-enlarge-title="${data.featured_hydrogel.title}">Enlarge Diagram</button></div>
+              ${getMedicalSvg('featured-hydrogel', data.featured_hydrogel.title)}
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.85rem;margin-top:0.8rem;font-size:0.82rem;"><div><strong>Conceptual Summary:</strong><p style="margin:0.2rem 0 0;color:#334155;">${data.featured_hydrogel.summary}</p><p style="margin:0.35rem 0 0;color:#92400E;font-weight:600;">${data.featured_hydrogel.governance_note}</p></div><div><strong>Proposed Preclinical Objectives:</strong><ul style="margin:0.2rem 0 0;padding-left:1.15rem;color:#334155;">${data.featured_hydrogel.proposed_objectives.map(o => `<li>${o}</li>`).join('')}</ul></div></div>
+            </div>
+            <div class="surface-card" style="padding:1.1rem;"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;"><h2 class="font-display" style="margin:0;font-size:1.02rem;font-weight:800;">Verified Static Research Radar (No Fabricated Live Updates)</h2><button type="button" class="btn btn-outline btn-sm" data-pnav="library">Open Searchable Research Library →</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:0.6rem;">${data.research_radar.map(r => `<button type="button" data-pnav="topic:${r.topic_id}" style="text-align:left;padding:0.7rem;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;cursor:pointer;"><div style="font-size:0.76rem;font-weight:700;color:#0D9488;">${r.domain}</div><div style="font-size:0.8rem;font-weight:600;color:#0F172A;margin:0.15rem 0;">${r.signal}</div><div style="font-size:0.7rem;color:#64748B;">${r.maturity}</div></button>`).join('')}</div></div>`;
+        } else if (view.startsWith('phase:')) {
+          const phaseId = view.split(':')[1], phase = data.phases.find(p => p.phase_id === phaseId), topics = data.topics.filter(t => t.phase === phaseId);
+          mount.innerHTML = `<div style="margin-bottom:0.8rem;"><button type="button" class="btn btn-outline btn-sm" data-pnav="home">← Back to Hub Home</button></div><div class="surface-card" style="padding:1.1rem;margin-bottom:0.9rem;"><h2 class="font-display" style="margin:0;font-size:1.2rem;font-weight:800;">${phase.title}</h2><p style="margin:0.2rem 0 0;color:#475569;font-size:0.85rem;">${phase.subtitle}</p></div><div class="grid-cards-3">${topics.map(t => `<article class="surface-card" style="padding:1rem;display:flex;flex-direction:column;justify-content:space-between;gap:0.7rem;"><div><span class="pill pill-teal">${t.code}</span><h3 class="font-display" style="margin:0.35rem 0;font-size:1.02rem;font-weight:700;">${t.title}</h3><div style="margin-bottom:0.45rem;">${getMedicalSvg(t.svg_id, t.title)}</div><p style="margin:0;font-size:0.8rem;color:#334155;">${t.short_intro}</p></div><button type="button" class="btn btn-navy btn-sm" data-pnav="topic:${t.topic_id}">Open Topic Guide →</button></article>`).join('')}</div>`;
+        } else if (view.startsWith('topic:')) {
+          const topicId = view.split(':')[1], topic = data.topics.find(t => t.topic_id === topicId);
+          const refsMap = Object.fromEntries((appState.evidenceRefs || []).map(r => [r.reference_id, r]));
+          const linkedRefs = (topic.reference_ids || []).map(id => refsMap[id]).filter(Boolean);
+          mount.innerHTML = `<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.8rem;"><button type="button" class="btn btn-outline btn-sm" data-pnav="home">← Hub Home</button><button type="button" class="btn btn-outline btn-sm" data-pnav="phase:${topic.phase}">← ${topic.phase}</button></div><article class="surface-card" style="padding:1.2rem;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.7rem;"><div><span class="pill pill-teal">Topic ${topic.code}</span><h2 class="font-display" style="margin:0.3rem 0 0;font-size:1.3rem;font-weight:800;">${topic.title}</h2></div><button type="button" class="btn btn-outline btn-sm" data-enlarge-svg="${topic.svg_id}" data-enlarge-title="${topic.title}">Tap to Enlarge Diagram</button></div><div style="margin-bottom:0.9rem;cursor:zoom-in;" data-enlarge-svg="${topic.svg_id}" data-enlarge-title="${topic.title}">${getMedicalSvg(topic.svg_id, topic.title)}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.8rem;font-size:0.83rem;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:0.8rem;"><strong>Short Introduction</strong><p style="margin:0.2rem 0 0;">${topic.short_intro}</p></div><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:0.8rem;"><strong>Labelled Concept</strong><p style="margin:0.2rem 0 0;">${topic.labelled_concept}</p></div><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:0.8rem;"><strong>Why It Matters</strong><p style="margin:0.2rem 0 0;">${topic.why_it_matters}</p></div><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:0.8rem;"><strong>Research Findings</strong><p style="margin:0.2rem 0 0;">${topic.research_findings}</p></div><div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:0.8rem;"><strong>Evidence Maturity</strong><p style="margin:0.2rem 0 0;">${topic.evidence_maturity}</p></div><div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:0.8rem;"><strong>Limitations</strong><p style="margin:0.2rem 0 0;">${topic.limitations}</p></div></div><div style="margin-top:0.8rem;background:#F0FDFA;border:1px solid #99F6E4;border-radius:8px;padding:0.8rem;font-size:0.83rem;"><strong>Innovation Spotlight:</strong> ${topic.innovation}</div><div style="margin-top:0.8rem;"><strong style="font-size:0.84rem;">Verified Literature Links:</strong><div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.4rem;">${linkedRefs.map(r => `<div style="border:1px solid #E2E8F0;border-radius:8px;padding:0.6rem;font-size:0.8rem;"><span class="pill ${r.verification_status === 'verified' ? 'pill-green' : 'pill-amber'}">${r.verification_status}</span> <strong>${r.title}</strong> (${r.journal}, ${r.year}) — <a href="${r.url}" target="_blank" rel="noopener noreferrer" style="color:#0D9488;font-weight:600;text-decoration:underline;">Open Source Paper ↗</a></div>`).join('')}</div></div></article>`;
+        } else if (view === 'library') {
+          const q = appState.libQuery.toLowerCase();
+          const filtered = (appState.evidenceRefs || []).filter(r => {
+            if (appState.libPhase !== 'all' && (r.phase || '').toLowerCase() !== appState.libPhase) return false;
+            if (appState.libEvidenceType !== 'all' && !(r.study_design || '').toLowerCase().includes(appState.libEvidenceType)) return false;
+            if (q && !`${r.title} ${r.authors} ${r.journal} ${r.key_finding} ${r.limitation}`.toLowerCase().includes(q)) return false;
+            return true;
+          });
+          mount.innerHTML = `<div class="surface-card" style="padding:1rem;margin-bottom:0.9rem;"><h2 class="font-display" style="margin:0 0 0.6rem;font-size:1.1rem;font-weight:800;">Searchable Research Library</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:0.6rem;"><input id="libSearchInput" class="field-input" type="search" value="${appState.libQuery}" placeholder="Search keyword (amylase, DULK, pH)..." /><select id="libPhaseSelect" class="field-select"><option value="all" ${appState.libPhase === 'all' ? 'selected' : ''}>All Phases</option><option value="prediction" ${appState.libPhase === 'prediction' ? 'selected' : ''}>Prediction</option><option value="intraoperative" ${appState.libPhase === 'intraoperative' ? 'selected' : ''}>Intraoperative</option><option value="postoperative" ${appState.libPhase === 'postoperative' ? 'selected' : ''}>Postoperative</option><option value="diagnosis" ${appState.libPhase === 'diagnosis' ? 'selected' : ''}>Diagnosis</option></select><select id="libTypeSelect" class="field-select"><option value="all" ${appState.libEvidenceType === 'all' ? 'selected' : ''}>All Evidence Types</option><option value="systematic review" ${appState.libEvidenceType === 'systematic review' ? 'selected' : ''}>Systematic Review</option><option value="observational" ${appState.libEvidenceType === 'observational' ? 'selected' : ''}>Human Observational</option></select></div></div><div style="display:flex;flex-direction:column;gap:0.7rem;">${filtered.map(r => `<article class="surface-card" style="padding:0.95rem;font-size:0.82rem;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.4rem;margin-bottom:0.3rem;"><div style="display:flex;gap:0.35rem;flex-wrap:wrap;"><span class="pill ${r.verification_status === 'verified' ? 'pill-green' : 'pill-amber'}">${r.verification_status}</span><span class="pill pill-slate">${r.study_design}</span><span class="pill pill-teal">${r.phase || 'general'}</span></div><span class="tabular-nums" style="color:#64748B;font-weight:600;">${r.journal} (${r.year})</span></div><h3 class="font-display" style="margin:0.15rem 0;font-size:0.98rem;font-weight:700;">${r.title}</h3><div style="color:#475569;margin-bottom:0.3rem;"><strong>Authors:</strong> ${r.authors} · <strong>Population:</strong> ${r.population}</div><div><strong>Finding:</strong> ${r.key_finding}</div><div style="color:#92400E;margin:0.25rem 0;"><strong>Limitation:</strong> ${r.limitation}</div><a href="${r.url}" target="_blank" rel="noopener noreferrer" style="color:#0D9488;font-weight:700;text-decoration:underline;">Verified Reference Link ↗</a></article>`).join('') || '<div class="surface-card" style="padding:1rem;">No matching references found.</div>'}</div>`;
+        } else if (view === 'about') {
+          mount.innerHTML = `<div class="surface-card" style="padding:1.25rem;font-size:0.86rem;"><h2 class="font-display" style="margin:0 0 0.45rem;font-size:1.2rem;font-weight:800;">About AnastoSense Prevention Hub</h2><p style="color:#334155;">Educational bridge between peer-reviewed anastomotic healing literature and emerging biomaterials/perfusion concepts across Preoperative, Intraoperative, and Postoperative stages.</p><div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:0.8rem;color:#92400E;"><strong>Scope:</strong> No preparation or surgical instructions.</div></div>`;
+        }
+      }
+
+      function miniSparkSvg(color, fill) {
+        return `<svg width="44" height="15" viewBox="0 0 46 16" style="vertical-align:middle;margin-left:4px;" aria-hidden="true"><path d="M1 12 L9 10 L17 13 L25 7 L33 9 L45 4 L45 15 L1 15 Z" fill="${fill}" fill-opacity="0.35"/><polyline fill="none" stroke="${color}" stroke-width="1.5" points="1,12 9,10 17,13 25,7 33,9 45,4"/></svg>`;
+      }
+
+      function renderDiagnosisTab() {
+        const s = appState.surveillance;
+        if (!s) return;
+
+        const lb = s.locked_baseline;
+        $('lockedBaselineBanner').textContent = lb ? `Baseline ${lb.baseline_id} (${lb.risk_assessment.effective_tier.toUpperCase()} | ${lb.assessment_status})` : 'No Locked Baseline Yet (Tab 1)';
+
+        const db = s.drain_bifurcation;
+        $('drainBifurcationText').textContent = db.rule_note;
+        const drainBadgeClass = db.drain_present === 'present' ? 'pill-green' : (db.drain_present === 'absent' ? 'pill-amber' : 'pill-red');
+        $('drainBifurcationBadge').className = `pill ${drainBadgeClass}`;
+        $('drainBifurcationBadge').textContent = `Drain: ${db.drain_present.toUpperCase()} | Stoma: ${db.diverting_stoma.toUpperCase()}`;
+
+        const am = s.primary_amylase;
+        $('amylaseStatusPill').textContent = am.status;
+        $('amylaseStatusPill').className = `pill ${am.activity_u_l !== null ? 'pill-amber' : 'pill-slate'}`;
+        $('amylaseValueDisplay').textContent = am.activity_u_l !== null ? `${am.activity_u_l} U/L (Fictional)` : 'Unavailable';
+        $('amylaseMessageDisplay').textContent = am.display_message || '';
+        $('amylaseLimitationsList').innerHTML = (am.limitations || []).map(l => `<li>${l}</li>`).join('');
+
+        const loc = s.secondary_local, localBadge = $('localChannelBadge');
+        if (!loc.applicable) {
+          localBadge.className = 'pill pill-amber';
+          localBadge.textContent = loc.status === 'not_applicable_no_drain' ? 'Not Applicable (No Drain)' : 'Incomplete';
+          $('localMarkersContent').innerHTML = `<div style="padding:0.85rem;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;color:#92400E;">${loc.message}</div>`;
+        } else {
+          localBadge.className = 'pill pill-teal';
+          localBadge.textContent = loc.status;
+          const rgb = loc.latest_rgb, tr = loc.trends || {};
+          const swatch = rgb ? `rgb(${Math.min(255, Math.round((rgb.red || 0) / 10))}, ${Math.min(255, Math.round((rgb.green || 0) / 10))}, ${Math.min(255, Math.round((rgb.blue || 0) / 10))})` : '#E2E8F0';
+          $('localMarkersContent').innerHTML = `
+            <div style="display:flex;align-items:center;gap:0.7rem;padding:0.55rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;margin-bottom:0.65rem;">
+              <div style="width:32px;height:32px;border-radius:8px;border:1px solid #94A3B8;background:${swatch};flex-shrink:0;"></div>
+              <div style="font-size:0.78rem;"><strong>TCS34725 Raw RGB+Clear:</strong> ${rgb ? `R=${rgb.red}, G=${rgb.green}, B=${rgb.blue}, Clear=${rgb.clear}` : 'No optical reading yet'} <span style="color:#64748B;">(cannot measure amylase)</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.45rem;margin-bottom:0.5rem;">
+              ${['optical_intensity_raw', 'turbidity_relative', 'drain_volume_ml', 'drain_weight_g', ...(loc.optional_ph_enabled ? ['ph'] : [])].map(k => {
+                const m = tr[k] || {};
+                return `<div style="padding:0.5rem;border:1px solid #E2E8F0;border-radius:8px;background:#FFFFFF;"><div style="font-size:0.7rem;color:#64748B;font-weight:600;">${k}</div><div class="tabular-nums" style="font-weight:800;font-size:0.95rem;">${m.current ?? '—'} <small>${m.unit || ''}</small></div><div style="font-size:0.7rem;color:#475569;">Ref: ${m.reference ?? 'Pending'} · Δ ${m.absolute_change ?? '—'}</div></div>`;
+              }).join('')}
+            </div>
+            <div style="font-size:0.74rem;color:#64748B;">${loc.ph_note} · ${loc.mock_fluid_conversion_note}</div>`;
+        }
+
+        const sysTr = (s.secondary_systemic && s.secondary_systemic.trends) || {};
+        const rowsSpec = [
+          ['SpO₂', 'O₂', 'spo2_percent', '%', '#0D9488', '#CCFBF1'],
+          ['Heart Rate', 'HR', 'heart_rate_bpm', 'bpm', '#B91C1C', '#FECACA'],
+          ['Resp. Rate', 'RR', 'respiratory_rate_bpm', 'br/m', '#0F172A', '#E2E8F0'],
+          ['Temp (Core)', 'T', 'temperature_c', '°C', '#B45309', '#FDE68A']
+        ];
+        $('systemicMarkersContent').innerHTML = `
+          <div style="display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(90px,1fr) minmax(80px,0.9fr) minmax(85px,0.9fr);gap:0.45rem;font-size:0.72rem;font-weight:700;color:#64748B;padding:0 0.2rem 0.35rem;border-bottom:1px solid #E2E8F0;">
+            <span>Parameter</span><span>Measurement</span><span>POD1 Ref</span><span>Status</span>
+          </div>
+          ${rowsSpec.map(([label, badge, key, unit, col, fill]) => {
+            const m = sysTr[key] || {};
+            const valStr = m.current !== null && m.current !== undefined ? `${m.current} ${unit}` : 'Disconnected';
+            const st = m.freshness || 'unavailable';
+            return `<div class="summary-table-row"><div style="display:flex;align-items:center;gap:0.45rem;"><span class="icon-circle">${badge}</span><strong>${label}</strong></div><div class="tabular-nums">${valStr}${miniSparkSvg(col, fill)}</div><div class="tabular-nums">${m.reference ?? 'Pending'}${miniSparkSvg('#CA8A04', '#FEF08A')}</div><div>${st}</div></div>`;
+          }).join('')}
+          <div style="font-size:0.73rem;color:#92400E;margin-top:0.45rem;">${s.secondary_systemic.disclaimer}</div>`;
+
+        const obs = s.clinical_observations || {};
+        $('clinicalObsFormMount').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.45rem;margin-bottom:0.6rem;">${[['obsWorsening', 'Worsening Condition', obs.worsening_condition || 'unknown'], ['obsPain', 'Pain Away From Wound', obs.abdominal_pain_away_from_wound || 'unknown'], ['obsDistension', 'Distension', obs.distension || 'unknown'], ['obsDelayedBowel', 'Delayed Bowel', obs.delayed_bowel_function || 'unknown'], ['obsConcern', 'Clinician Concern', obs.clinician_concern || 'unknown']].map(([id, lbl, val]) => `<div><label class="text-xs font-semibold text-slate-600" for="${id}">${lbl}</label><select id="${id}" class="field-select" style="min-height:36px;">${['unknown', 'yes', 'no', 'na'].map(o => `<option value="${o}" ${val === o ? 'selected' : ''}>${o.toUpperCase()}</option>`).join('')}</select></div>`).join('')}</div><button id="saveObsBtn" type="button" class="btn btn-outline btn-sm">Update Fictional Observations</button>`;
+
+        const dulk = s.modified_dulk;
+        $('modifiedDulkMount').innerHTML = `<div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.55rem;"><span class="pill ${dulk.screening_positive ? 'pill-amber' : 'pill-slate'}">Positive: ${dulk.positive_count} / ${dulk.assessed_count} assessed</span><span class="pill pill-slate">Missing: ${dulk.missing_domains.length}</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-bottom:0.55rem;">${Object.entries(dulk.domain_states).map(([k, v]) => `<div style="padding:0.42rem 0.55rem;border:1px solid #E2E8F0;border-radius:6px;background:#F8FAFC;"><strong>${k}:</strong> ${v.toUpperCase()}</div>`).join('')}</div><div style="font-size:0.75rem;color:#475569;"><strong>Study:</strong> ${dulk.study_reference} (97% Sens, 99.5% NPV). <em>${dulk.governance_note}</em></div>`;
+
+        const lab = s.laboratories.latest || {}, der = s.laboratories.derived_indices || {};
+        $('labsMount').innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.45rem;margin-bottom:0.6rem;">${['SIRI', 'PLR', 'NLR'].map(k => { const d = der[k] || { status: 'unavailable', value: null, formula: '' }; return `<div style="padding:0.45rem;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;"><div style="font-size:0.7rem;font-weight:700;color:#64748B;">${k}</div><div class="tabular-nums" style="font-weight:800;font-size:0.95rem;">${d.value ?? 'Unavailable'}</div><div style="font-size:0.66rem;color:#64748B;">${d.formula || ''}</div></div>`; }).join('')}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:0.38rem;margin-bottom:0.55rem;"><div><label class="text-xs font-semibold">CRP (mg/L)</label><input id="labCrp" class="field-input tabular-nums" style="min-height:34px;" type="number" step="0.1" value="${lab.crp_mg_l ?? ''}"/></div><div><label class="text-xs font-semibold">WBC</label><input id="labWbc" class="field-input tabular-nums" style="min-height:34px;" type="number" step="0.1" value="${lab.wbc_10e9_l ?? ''}"/></div><div><label class="text-xs font-semibold">Neutrophils</label><input id="labNeut" class="field-input tabular-nums" style="min-height:34px;" type="number" step="0.1" value="${lab.neutrophils_10e9_l ?? ''}"/></div><div><label class="text-xs font-semibold">Lymphocytes</label><input id="labLymph" class="field-input tabular-nums" style="min-height:34px;" type="number" step="0.1" value="${lab.lymphocytes_10e9_l ?? ''}"/></div><div><label class="text-xs font-semibold">Monocytes</label><input id="labMono" class="field-input tabular-nums" style="min-height:34px;" type="number" step="0.1" value="${lab.monocytes_10e9_l ?? ''}"/></div><div><label class="text-xs font-semibold">Platelets</label><input id="labPlt" class="field-input tabular-nums" style="min-height:34px;" type="number" step="1" value="${lab.platelets_10e9_l ?? ''}"/></div></div><button id="saveLabBtn" type="button" class="btn btn-outline btn-sm">Save Fictional Lab Panel</button>`;
+
+        const img = s.imaging || {};
+        $('imagingMount').innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;margin-bottom:0.55rem;"><div><label class="text-xs font-semibold" for="imgStatus">Status</label><select id="imgStatus" class="field-select" style="min-height:34px;">${['not_performed', 'pending', 'report_available'].map(o => `<option value="${o}" ${img.report_status === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div><div><label class="text-xs font-semibold" for="imgCollection">Collection</label><select id="imgCollection" class="field-select" style="min-height:34px;">${['not_reported', 'present', 'absent', 'indeterminate'].map(o => `<option value="${o}" ${img.perianastomotic_collection === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div><div><label class="text-xs font-semibold" for="imgGas">Extraluminal Gas</label><select id="imgGas" class="field-select" style="min-height:34px;">${['not_reported', 'present', 'absent', 'indeterminate'].map(o => `<option value="${o}" ${img.extraluminal_gas === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div><div><label class="text-xs font-semibold" for="imgContrast">Contrast Leak</label><select id="imgContrast" class="field-select" style="min-height:34px;">${['not_reported', 'present', 'absent', 'indeterminate'].map(o => `<option value="${o}" ${img.contrast_extravasation === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div></div><div style="font-size:0.76rem;color:#475569;margin-bottom:0.5rem;">${img.radiologist_impression || 'No fictional CT impression entered.'}</div><button id="saveImgBtn" type="button" class="btn btn-outline btn-sm">Update Fictional Imaging</button>`;
+
+        const irs = s.integrated_research_summary;
+        const irsPill = { grey_insufficient: 'pill-slate', green_stable_demo: 'pill-green', amber_change_detected_demo: 'pill-amber', red_high_concern_demo: 'pill-red' }[irs.state_level] || 'pill-slate';
+        $('integratedSummaryMount').innerHTML = `<div style="margin-bottom:0.55rem;"><span class="pill ${irsPill}" style="font-size:0.82rem;padding:0.28rem 0.7rem;">${irs.state_label}</span></div><ul style="margin:0 0 0.5rem;padding-left:1.1rem;color:#334155;">${(irs.contributors || []).map(c => `<li>[${c.severity}] ${c.detail}</li>`).join('') || '<li>No concerning synthetic flags triggered.</li>'}</ul><div style="font-size:0.74rem;color:#64748B;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:0.55rem;">${irs.governance_note}</div>`;
+
+        const dev = (s.devices && s.devices[0]) || { device_id: 'ESP32-SIM-01', connection_status: 'not_configured', packet_count: 0, source: 'simulation' };
+        const scenarios = ['stable', 'optical_change', 'turbidity_change', 'output_change', 'systemic_change', 'combined_change', 'fictional_amylase_available', 'fictional_amylase_unavailable', 'no_drain', 'disconnect', 'stale', 'invalid_packet', 'reconnect'];
+        $('simulatorMount').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.5rem;"><span class="pill ${dev.connection_status === 'connected' ? 'pill-green' : 'pill-amber'}">${dev.device_id}: ${dev.connection_status}</span><span class="pill pill-slate">Packets: ${dev.packet_count}</span></div><div style="display:grid;grid-template-columns:1.4fr 0.8fr 0.8fr;gap:0.4rem;margin-bottom:0.55rem;"><div><label class="text-xs font-semibold" for="simScenarioSel">Scenario</label><select id="simScenarioSel" class="field-select" style="min-height:34px;">${scenarios.map(sc => `<option value="${sc}" ${appState.simScenario === sc ? 'selected' : ''}>${sc}</option>`).join('')}</select></div><div><label class="text-xs font-semibold" for="simIntervalIn">Interval (s)</label><input id="simIntervalIn" class="field-input tabular-nums" style="min-height:34px;" type="number" min="1" max="30" value="${appState.simIntervalSec}"/></div><div><label class="text-xs font-semibold" for="simSeedIn">Seed</label><input id="simSeedIn" class="field-input tabular-nums" style="min-height:34px;" type="number" value="${appState.simSeed}"/></div></div><div style="display:flex;flex-wrap:wrap;gap:0.4rem;"><button id="simStartBtn" type="button" class="btn btn-navy btn-sm">${appState.simTimer ? 'Streaming...' : 'Start Stream'}</button><button id="simPauseBtn" type="button" class="btn btn-outline btn-sm">Pause</button><button id="simStepBtn" type="button" class="btn btn-outline btn-sm">Step Once</button><button id="simResetBtn" type="button" class="btn btn-danger-outline btn-sm">Reset Stream</button></div>`;
+
+        $('timelineMount').innerHTML = (appState.timeline || []).slice(0, 10).map(ev => `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.4rem;padding:0.4rem 0;border-bottom:1px solid #F1F5F9;"><span><span class="pill pill-slate">${ev.kind}</span> ${ev.detail}</span><span class="tabular-nums" style="color:#64748B;font-size:0.74rem;">${ev.timestamp}</span></div>`).join('') || '<div style="color:#64748B;">No timeline events yet.</div>';
+      }
+
+      async function loadCaseFromBackendOrFallback(caseId) {
+        if (caseId === 'BLANK') {
+          const b = OFFLINE_FALLBACK_CASES.BLANK;
+          appState.activeCaseId = 'BLANK'; appState.patient = { ...b.patient }; appState.surgery = { ...b.surgery };
+          appState.items = { ...b.items }; appState.modifiers = { ...b.modifiers };
+          appState.overrideChoice = 'auto'; appState.overrideRationale = ''; appState.lockedBaseline = null; appState.dirty = false;
+          $('unsavedDot').classList.add('hidden');
+          syncProfileFormFromState(); renderChecklistInputs(); renderPredictionEvaluations();
+          return;
+        }
+        const c = appState.casesMap[caseId];
+        if (c) {
+          appState.activeCaseId = caseId; appState.patient = { ...c.patient }; appState.surgery = { ...c.surgery };
+          appState.items = { ...(c.risk_assessment?.items || OFFLINE_FALLBACK_CASES.BLANK.items) };
+          appState.modifiers = { ...(c.risk_assessment?.modifiers || OFFLINE_FALLBACK_CASES.BLANK.modifiers) };
+          appState.overrideChoice = c.risk_assessment?.override_choice || 'auto';
+          appState.overrideRationale = c.risk_assessment?.override_rationale || '';
+          appState.simScenario = c.default_simulator_scenario || 'stable';
+          appState.dirty = false; $('unsavedDot').classList.add('hidden');
+          syncProfileFormFromState(); renderChecklistInputs(); renderPredictionEvaluations();
+        }
+        if (appState.backendOnline) {
+          try {
+            const [blRes, survRes, tlRes] = await Promise.all([
+              apiFetch(`/api/v1/baselines/${caseId}`),
+              apiFetch(`/api/v1/surveillance/${caseId}?optional_ph_enabled=${appState.optionalPhEnabled}`),
+              apiFetch(`/api/v1/timeline/${caseId}`)
+            ]);
+            appState.lockedBaseline = blRes.latest_baseline; appState.baselineVersions = blRes.versions || [];
+            appState.surveillance = survRes; appState.timeline = tlRes.timeline || [];
+            $('baselineVersionInfo').textContent = appState.lockedBaseline ? `Locked v${appState.lockedBaseline.version_number} (${appState.lockedBaseline.baseline_id})` : 'No locked baseline version yet.';
+            syncProfileFormFromState();
+            renderPredictionEvaluations(); renderDiagnosisTab();
+          } catch (err) { showToast(`Case sync note: ${err.message}`); }
+        }
+      }
+
+      async function bootstrapApp() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.schema_version === STATE_VERSION && parsed.risk_assessment) appState.lockedBaseline = parsed;
+          }
+        } catch (_) { localStorage.removeItem(STORAGE_KEY); }
+        try {
+          await apiFetch('/health');
+          appState.backendOnline = true;
+          $('backendStatusBadge').textContent = 'Backend: Connected'; $('backendStatusBadge').className = 'pill pill-green';
+          const [casesData, prevData, evData] = await Promise.all([apiFetch('/api/v1/demo/cases'), apiFetch('/api/v1/prevention/topics'), apiFetch('/api/v1/evidence')]);
+          for (const c of (casesData.cases || [])) appState.casesMap[c.patient.case_id] = c;
+          $('kpiDemoCount').textContent = String((casesData.cases || []).length);
+          appState.preventionData = prevData; appState.evidenceRefs = evData.references || [];
+        } catch (err) {
+          appState.backendOnline = false;
+          $('backendStatusBadge').textContent = 'Backend: Offline Demo'; $('backendStatusBadge').className = 'pill pill-amber';
+        }
+        await loadCaseFromBackendOrFallback('CASE-A');
+        renderPreventionTab();
+        switchView('overview');
+      }
+
+      function closeMobileDrawer() {
+        $('sidebarRail').classList.remove('mobile-drawer-open');
+        $('drawerBackdrop').classList.add('hidden');
+      }
+
+      function switchView(viewName, subAction) {
+        appState.activeView = viewName;
+        closeMobileDrawer();
+
+        // Hide all top-level panels
+        $('panelOverview').classList.toggle('hidden', viewName !== 'overview');
+        $('panelPrediction').classList.toggle('hidden', viewName !== 'prediction');
+        $('panelPrevention').classList.toggle('hidden', viewName !== 'prevention');
+        $('panelDiagnosis').classList.toggle('hidden', viewName !== 'diagnosis');
+
+        // Tab aria-selected strictly for Prediction / Prevention / Diagnosis
+        $('tabBtnPrediction').setAttribute('aria-selected', viewName === 'prediction' ? 'true' : 'false');
+        $('tabBtnPrevention').setAttribute('aria-selected', viewName === 'prevention' ? 'true' : 'false');
+        $('tabBtnDiagnosis').setAttribute('aria-selected', viewName === 'diagnosis' ? 'true' : 'false');
+
+        // Sidebar active states
+        document.querySelectorAll('#sidebarRail .nav-item').forEach(el => el.classList.remove('is-active'));
+        if (viewName === 'overview') $('navOverviewBtn').classList.add('is-active');
+        if (viewName === 'prediction') (subAction === 'ml' ? $('navModelAnalyticsBtn') : (subAction === 'cases' ? $('navCasesBtn') : $('tabBtnPrediction'))).classList.add('is-active');
+        if (viewName === 'prevention') (subAction === 'library' ? $('navLibraryBtn') : $('tabBtnPrevention')).classList.add('is-active');
+        if (viewName === 'diagnosis') (subAction === 'hardware' ? $('navHardwareBtn') : $('tabBtnDiagnosis')).classList.add('is-active');
+
+        // Mobile bottom nav active states
+        document.querySelectorAll('.bottom-nav-btn').forEach(el => el.classList.remove('is-active'));
+        if (viewName === 'overview') $('bnavHome').classList.add('is-active');
+        if (viewName === 'prediction') $('bnavPredict').classList.add('is-active');
+        if (viewName === 'prevention') $('bnavPrevent').classList.add('is-active');
+        if (viewName === 'diagnosis') $('bnavMonitor').classList.add('is-active');
+
+        if (viewName === 'prevention') {
+          if (subAction === 'library') appState.preventionView = 'library';
+          renderPreventionTab();
+        }
+        if (viewName === 'diagnosis') {
+          renderDiagnosisTab();
+          if (subAction === 'hardware') setTimeout(() => $('hardwareSimulatorSection')?.scrollIntoView({ behavior: 'smooth' }), 60);
+        }
+        if (viewName === 'prediction') {
+          if (subAction === 'ml') setTimeout(() => $('mlDemoSection')?.scrollIntoView({ behavior: 'smooth' }), 60);
+          if (subAction === 'cases') { $('profileDetails').open = true; }
+        }
+      }
+
+      // Wire Tabs, Sidebar, Drawer, and Mobile Bottom Nav
+      document.querySelectorAll('[role="tab"]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.tab)));
+      document.querySelectorAll('[data-jump-tab]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.jumpTab)));
+      $('navOverviewBtn').addEventListener('click', () => switchView('overview'));
+      $('bnavHome').addEventListener('click', () => switchView('overview'));
+      $('navCasesBtn').addEventListener('click', () => switchView('prediction', 'cases'));
+      $('navHardwareBtn').addEventListener('click', () => switchView('diagnosis', 'hardware'));
+      $('navModelAnalyticsBtn').addEventListener('click', () => switchView('prediction', 'ml'));
+      $('navLibraryBtn').addEventListener('click', () => switchView('prevention', 'library'));
+
+      const openDrawer = () => { $('sidebarRail').classList.add('mobile-drawer-open'); $('drawerBackdrop').classList.remove('hidden'); };
+      $('openDrawerBtn').addEventListener('click', openDrawer);
+      $('bnavMore').addEventListener('click', openDrawer);
+      $('mobileCaseBtn').addEventListener('click', openDrawer);
+      $('closeDrawerBtn').addEventListener('click', closeMobileDrawer);
+      $('drawerBackdrop').addEventListener('click', closeMobileDrawer);
+
+      $('newDemoCaseBtn').addEventListener('click', async () => {
+        if (appState.dirty && !window.confirm('Discard unsaved edits on current case?')) return;
+        $('demoCaseSelector').value = 'BLANK';
+        await loadCaseFromBackendOrFallback('BLANK');
+        switchView('prediction', 'cases');
+      });
+
+      $('demoCaseSelector').addEventListener('change', async (e) => {
+        const nextId = e.target.value;
+        if (appState.dirty && !window.confirm('Discard unsaved edits on the current case?')) { e.target.value = appState.activeCaseId; return; }
+        await loadCaseFromBackendOrFallback(nextId);
+        showToast(`Loaded ${nextId}`);
+      });
+
+      $('resetFormBtn').addEventListener('click', async () => {
+        if (appState.dirty && !window.confirm('Reset form and discard unsaved changes?')) return;
+        if (appState.backendOnline && window.confirm('Also reset backend synthetic demo database to clean initial state?')) {
+          await apiFetch('/api/v1/demo/reset', { method: 'POST' });
+          const casesData = await apiFetch('/api/v1/demo/cases');
+          for (const c of (casesData.cases || [])) appState.casesMap[c.patient.case_id] = c;
+        }
+        $('demoCaseSelector').value = 'BLANK';
+        await loadCaseFromBackendOrFallback('BLANK');
+        showToast('Form reset.');
+      });
+
+      document.addEventListener('click', async (e) => {
+        const chkBtn = e.target.closest('[data-chk-key]');
+        if (chkBtn) { appState.items[chkBtn.dataset.chkKey] = chkBtn.dataset.val; appState.dirty = true; $('unsavedDot').classList.remove('hidden'); renderChecklistInputs(); renderPredictionEvaluations(); return; }
+        const pnav = e.target.closest('[data-pnav], [data-pview]');
+        if (pnav) { appState.preventionView = pnav.dataset.pnav || pnav.dataset.pview; renderPreventionTab(); return; }
+        const enl = e.target.closest('[data-enlarge-svg]');
+        if (enl) { $('svgModalTitle').textContent = enl.dataset.enlargeTitle || 'Medical Diagram'; $('svgModalBody').innerHTML = getMedicalSvg(enl.dataset.enlargeSvg, enl.dataset.enlargeTitle || ''); $('svgModal').classList.remove('hidden'); return; }
+      });
+
+      $('closeSvgModalBtn').addEventListener('click', () => $('svgModal').classList.add('hidden'));
+      $('svgModal').addEventListener('click', (e) => { if (e.target === $('svgModal')) $('svgModal').classList.add('hidden'); });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.matches('[data-mod-key]')) { appState.modifiers[e.target.dataset.modKey] = e.target.checked; appState.dirty = true; $('unsavedDot').classList.remove('hidden'); renderPredictionEvaluations(); }
+        if (e.target.id === 'libPhaseSelect') { appState.libPhase = e.target.value; renderPreventionTab(); }
+        if (e.target.id === 'libTypeSelect') { appState.libEvidenceType = e.target.value; renderPreventionTab(); }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'libSearchInput') {
+          appState.libQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          renderPreventionTab();
+          const inp = $('libSearchInput');
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+        }
+      });
+
+      ['pHeight', 'pWeight'].forEach(id => {
+        $(id).addEventListener('input', () => {
+          const h = parseFloat($('pHeight').value), w = parseFloat($('pWeight').value);
+          if (h > 30 && w > 10) { const bmi = (w / ((h / 100) ** 2)).toFixed(2); $('pBmi').value = bmi; appState.patient.bmi = parseFloat(bmi); }
+          appState.dirty = true; $('unsavedDot').classList.remove('hidden');
+        });
+      });
+
+      $('sHeightNa').addEventListener('change', (e) => { $('sHeightCm').disabled = e.target.checked; if (e.target.checked) $('sHeightCm').value = ''; appState.surgery.anastomotic_height_na = e.target.checked; });
+      $('overrideSelect').addEventListener('change', (e) => { appState.overrideChoice = e.target.value; appState.dirty = true; $('unsavedDot').classList.remove('hidden'); renderPredictionEvaluations(); });
+      $('overrideRationale').addEventListener('input', (e) => { appState.overrideRationale = e.target.value; appState.dirty = true; renderPredictionEvaluations(); });
+      $('enablePhDemoToggle').addEventListener('change', (e) => { appState.optionalPhEnabled = e.target.checked; renderPredictionEvaluations(); });
+      $('copyJsonBtn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        try { await navigator.clipboard.writeText($('exportedJsonPre').textContent); showToast('Exported JSON copied to clipboard.'); }
+        catch (_) { showToast('Clipboard unavailable; inspect JSON inside accordion.'); }
+      });
+
+      $('lockBaselineBtn').addEventListener('click', async () => {
+        const ev = computeChecklistClient();
+        if (ev.blockedReason) { showToast(`Cannot lock baseline: ${ev.blockedReason}`); return; }
+        const caseId = $('pCaseId').value.trim() || appState.activeCaseId;
+        if (caseId === 'BLANK' || !caseId) { showToast('Enter a fictional Case ID before locking baseline.'); return; }
+
+        appState.surgery.anastomosis_category = $('sCategory').value;
+        appState.surgery.urgency = $('sUrgency').value;
+        appState.surgery.drain_present = $('sDrain').value;
+        appState.surgery.diverting_stoma = $('sDiversion').value;
+        appState.patient.case_id = caseId;
+
+        let savedPayload = buildExportJsonObject(), backendSaved = false;
+        if (appState.backendOnline && appState.casesMap[caseId]) {
+          try {
+            await apiFetch(`/api/v1/cases/${caseId}`, { method: 'PATCH', body: JSON.stringify({ patient: { age: $('pAge').value ? Number($('pAge').value) : null, sex: $('pSex').value }, surgery: { anastomosis_category: appState.surgery.anastomosis_category, urgency: appState.surgery.urgency, drain_present: appState.surgery.drain_present, diverting_stoma: appState.surgery.diverting_stoma } }) });
+            savedPayload = await apiFetch('/api/v1/baselines', { method: 'POST', body: JSON.stringify({ case_id: caseId, items: appState.items, modifiers: appState.modifiers, override_choice: appState.overrideChoice, override_rationale: (appState.overrideRationale || '').trim() || null, optional_ph_demo_enabled: Boolean(appState.optionalPhEnabled) }) });
+            backendSaved = true;
+          } catch (err) { showToast(`Local-only save (backend error: ${err.message})`); }
+        }
+        if (!backendSaved) {
+          const prevVer = appState.lockedBaseline ? (appState.lockedBaseline.version_number || 0) : 0;
+          savedPayload.version_number = prevVer + 1;
+          savedPayload.baseline_id = `LOCAL-${caseId}-V${savedPayload.version_number}`;
+          savedPayload.locked_at = new Date().toISOString();
+        }
+        appState.lockedBaseline = savedPayload;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedPayload));
+        appState.dirty = false; $('unsavedDot').classList.add('hidden');
+        $('baselineVersionInfo').textContent = `Locked v${savedPayload.version_number || 1} (${savedPayload.baseline_id})`;
+        renderPredictionEvaluations();
+        showToast(backendSaved ? `Baseline ${savedPayload.baseline_id} locked to SQLite & localStorage. Advancing to Tab 2.` : `Baseline ${savedPayload.baseline_id} saved locally. Advancing to Tab 2.`);
+        if (appState.backendOnline && appState.casesMap[caseId]) {
+          appState.surveillance = await apiFetch(`/api/v1/surveillance/${caseId}?optional_ph_enabled=${appState.optionalPhEnabled}`);
+        }
+        switchView('prevention');
+      });
+
+      async function runMlDemo(kind) {
+        if (!appState.backendOnline) { $('mlResultsPanel').innerHTML = '<span style="color:#92400E;">Backend offline — ML demo requires FastAPI server.</span>'; return; }
+        const endpoint = kind === 'preop' ? '/api/v1/prediction/preoperative' : '/api/v1/prediction/postoperative';
+        const lab = appState.surveillance?.laboratories?.latest || {};
+        const body = kind === 'preop' ? {
+          case_id: appState.patient.case_id, age: appState.patient.age, sex: appState.patient.sex || 'unknown',
+          bmi: appState.patient.bmi, smoking: appState.patient.smoking || 'unknown', diabetes: appState.patient.diabetes || 'unknown',
+          cardiac_disease: appState.patient.cardiac_disease || 'unknown', ckd: appState.patient.ckd || 'unknown',
+          asa_grade: appState.patient.asa_grade || 'unknown', albumin_g_dl: lab.albumin_g_dl ?? null, hb_g_dl: lab.hb_g_dl ?? null,
+          crp_mg_l: lab.crp_mg_l ?? null, urgency: appState.surgery.urgency || 'unknown',
+          location: appState.surgery.anastomosis_category || 'unknown', radiotherapy: appState.patient.radiotherapy || 'unknown'
+        } : {
+          case_id: appState.patient.case_id, age: appState.patient.age, sex: appState.patient.sex || 'unknown',
+          bmi: appState.patient.bmi, smoking: appState.patient.smoking || 'unknown', diabetes: appState.patient.diabetes || 'unknown',
+          cardiac_disease: appState.patient.cardiac_disease || 'unknown', ckd: appState.patient.ckd || 'unknown',
+          asa_grade: appState.patient.asa_grade || 'unknown', urgency: appState.surgery.urgency || 'unknown',
+          actual_location: appState.surgery.anastomosis_category || 'unknown', duration_min: appState.surgery.operative_duration_min,
+          intraop_complications: appState.items.intraop_complications, transfusion_gt_2: appState.items.transfusion_gt_2,
+          pod: lab.pod ?? 2, crp_mg_l: lab.crp_mg_l ?? null, wbc_10e9_l: lab.wbc_10e9_l ?? null,
+          neutrophils_10e9_l: lab.neutrophils_10e9_l ?? null, lymphocytes_10e9_l: lab.lymphocytes_10e9_l ?? null,
+          monocytes_10e9_l: lab.monocytes_10e9_l ?? null, platelets_10e9_l: lab.platelets_10e9_l ?? null
+        };
+        const res = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify(body) });
+        if (!res.available) { $('mlResultsPanel').innerHTML = `<strong>Model Unavailable:</strong> ${res.disclosure}`; return; }
+        const m = res.evaluation_metrics;
+        const calPts = (m.calibration_plot?.mean_predicted_probability || []).map((px, i) => `${(px * 130 + 10).toFixed(1)},${(110 - m.calibration_plot.fraction_of_positives[i] * 100).toFixed(1)}`).join(' ');
+        $('mlResultsPanel').innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.4rem;margin-bottom:0.45rem;"><strong>${res.model_id}</strong><span class="pill pill-amber">${res.label}</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:0.4rem;margin-bottom:0.5rem;"><div><strong>Output:</strong> <span class="tabular-nums">${res.synthetic_score}</span></div><div><strong>AUROC:</strong> <span class="tabular-nums">${m.auroc}</span></div><div><strong>PR-AUC:</strong> <span class="tabular-nums">${m.pr_auc}</span></div><div><strong>Brier:</strong> <span class="tabular-nums">${m.brier_score}</span></div></div><div style="display:flex;flex-wrap:wrap;gap:0.8rem;align-items:center;"><svg viewBox="0 0 150 120" width="145" height="115" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;" role="img" aria-label="Synthetic Calibration Plot"><title>Synthetic Calibration Plot</title><line x1="10" y1="110" x2="140" y2="10" stroke="#CBD5E1" stroke-dasharray="3 3"/><polyline fill="none" stroke="#0D9488" stroke-width="2" points="${calPts}"/><text x="75" y="117" text-anchor="middle" font-size="8" fill="#64748B">Synthetic Calibration</text></svg><div style="font-size:0.76rem;color:#475569;"><strong>Test n=${m.test_samples}:</strong><br/>TP=${m.confusion_matrix.tp}, FP=${m.confusion_matrix.fp}, TN=${m.confusion_matrix.tn}, FN=${m.confusion_matrix.fn}</div></div>`;
+      }
+      $('runPreopMlBtn').addEventListener('click', () => runMlDemo('preop'));
+      $('runPostopMlBtn').addEventListener('click', () => runMlDemo('postop'));
+
+      document.addEventListener('click', async (e) => {
+        if (!appState.backendOnline) return;
+        const cid = appState.activeCaseId;
+        if (!cid || cid === 'BLANK') return;
+        const nowIso = new Date().toISOString();
+        if (e.target.id === 'saveAssayBtn') {
+          const val = $('manualAssayInput').value ? Number($('manualAssayInput').value) : null;
+          await apiFetch('/api/v1/assays', { method: 'POST', body: JSON.stringify({ case_id: cid, pod: 3, timestamp: nowIso, activity_u_l: val, status: $('manualAssayStatus').value, optical_signal_available: true, notes: 'Manual fictional assay entry.' }) });
+          await loadCaseFromBackendOrFallback(cid); showToast('Assay entry recorded.');
+        } else if (e.target.id === 'saveObsBtn') {
+          const dulk = { clinical_condition: $('obsWorsening').value, abdominal_pain_away_from_wound: $('obsPain').value, respiratory_rate: 'unknown', crp: appState.surveillance?.modified_dulk?.domain_states?.crp || 'unknown' };
+          await apiFetch('/api/v1/observations', { method: 'POST', body: JSON.stringify({ case_id: cid, pod: 3, timestamp: nowIso, worsening_condition: $('obsWorsening').value, abdominal_pain_away_from_wound: $('obsPain').value, distension: $('obsDistension').value, delayed_bowel_function: $('obsDelayedBowel').value, clinician_concern: $('obsConcern').value, modified_dulk_domains: dulk }) });
+          await loadCaseFromBackendOrFallback(cid); showToast('Clinical observations updated.');
+        } else if (e.target.id === 'saveLabBtn') {
+          const numOrNull = (elId) => $(elId).value !== '' ? Number($(elId).value) : null;
+          await apiFetch('/api/v1/laboratories', { method: 'POST', body: JSON.stringify({ case_id: cid, pod: 3, timestamp: nowIso, crp_mg_l: numOrNull('labCrp'), wbc_10e9_l: numOrNull('labWbc'), neutrophils_10e9_l: numOrNull('labNeut'), lymphocytes_10e9_l: numOrNull('labLymph'), monocytes_10e9_l: numOrNull('labMono'), platelets_10e9_l: numOrNull('labPlt') }) });
+          await loadCaseFromBackendOrFallback(cid); showToast('Fictional laboratory panel saved.');
+        } else if (e.target.id === 'saveImgBtn') {
+          await apiFetch('/api/v1/imaging', { method: 'POST', body: JSON.stringify({ case_id: cid, pod: 3, timestamp: nowIso, report_status: $('imgStatus').value, perianastomotic_collection: $('imgCollection').value, extraluminal_gas: $('imgGas').value, contrast_extravasation: $('imgContrast').value, radiologist_impression: 'Manual fictional imaging entry.' }) });
+          await loadCaseFromBackendOrFallback(cid); showToast('Fictional imaging report updated.');
+        } else if (e.target.id === 'simStepBtn') {
+          await stepSimulatorOnce();
+        } else if (e.target.id === 'simStartBtn') {
+          if (!appState.simTimer) {
+            appState.simIntervalSec = Math.max(1, Number($('simIntervalIn').value) || 3);
+            appState.simTimer = setInterval(stepSimulatorOnce, appState.simIntervalSec * 1000);
+            await stepSimulatorOnce();
+          }
+        } else if (e.target.id === 'simPauseBtn') {
+          clearInterval(appState.simTimer); appState.simTimer = null; renderDiagnosisTab(); showToast('Simulator paused.');
+        } else if (e.target.id === 'simResetBtn') {
+          clearInterval(appState.simTimer); appState.simTimer = null; appState.simStep = 0;
+          await apiFetch('/api/v1/sensors/simulator/control', { method: 'POST', body: JSON.stringify({ case_id: cid, action: 'reset' }) });
+          await loadCaseFromBackendOrFallback(cid); showToast('Simulator stream reset.');
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'simScenarioSel') appState.simScenario = e.target.value;
+        if (e.target.id === 'simSeedIn') appState.simSeed = Number(e.target.value) || 42;
+      });
+
+      async function stepSimulatorOnce() {
+        const cid = appState.activeCaseId;
+        if (!cid || cid === 'BLANK') return;
+        try {
+          const res = await apiFetch('/api/v1/sensors/simulator/step', {
+            method: 'POST',
+            body: JSON.stringify({ case_id: cid, device_id: `ESP32-SIM-${cid.slice(-1)}`, scenario: appState.simScenario, step: appState.simStep++, seed: appState.simSeed, enable_optional_ph: Boolean(appState.optionalPhEnabled) })
+          });
+          appState.surveillance = res.surveillance;
+          appState.timeline = (await apiFetch(`/api/v1/timeline/${cid}`)).timeline || [];
+          renderDiagnosisTab();
+        } catch (err) {
+          clearInterval(appState.simTimer); appState.simTimer = null; renderDiagnosisTab();
+          showToast(`Simulator contract response: ${err.message}`);
+        }
+      }
+
+      bootstrapApp();
+    })();
+  </script>
+</body>
+</html>

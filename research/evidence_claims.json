@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "claims": [
+    {
+      "claim_id": "CLM-01",
+      "text": "Adapted 7-item binary checklist (0-7) stratification",
+      "reference_id": "dekker-2011",
+      "design": "Prototype adaptation of literature risk factors",
+      "population": "Left-sided colorectal surgery (original CLS) vs general fictional prototype demo",
+      "verification": "unverified_prototype_adaptation",
+      "published_vs_prototype": "Prototype: binary 7-item checklist is NOT Dekker's weighted Colon Leakage Score.",
+      "limitations": "Clinical validation pending; never display as validated CLS."
+    },
+    {
+      "claim_id": "CLM-02",
+      "text": "Supplied tier leak percentages (~3%, ~8%, ~20%)",
+      "reference_id": "dekker-2011",
+      "design": "Unverified hackathon audit figures",
+      "population": "Not empirically derived for the 7-item binary checklist",
+      "verification": "unverified_audit_claim",
+      "published_vs_prototype": "Retained strictly as unverified audit claims, never as patient-specific probabilities.",
+      "limitations": "Cannot be used for clinical counseling or automated stoma decisions."
+    },
+    {
+      "claim_id": "CLM-03",
+      "text": "Operation > 3h clinical modifier flag",
+      "reference_id": "mcdermott-2015",
+      "design": "Prototype documentation flag",
+      "population": "N/A (prototype flag)",
+      "verification": "prototype_flag_only",
+      "published_vs_prototype": "McDermott 2015 reported >4 hours in systematic review; >3h is an unvalidated prototype documentation flag.",
+      "limitations": "Does not modify the 0-7 raw score."
+    },
+    {
+      "claim_id": "CLM-04",
+      "text": "Modified DULK >= 1 positive domain screening threshold (97% sensitivity, 99.5% NPV)",
+      "reference_id": "dendulk-2013",
+      "design": "Multi-center observational validation (n=782)",
+      "population": "Dutch colorectal resection cohort (10.4% AL incidence)",
+      "verification": "verified_original_cohort",
+      "published_vs_prototype": "Published study metrics apply to original Dutch cohort; AnastoSense uses manually assigned fictional domain flags pending exact institutional cutoff verification.",
+      "limitations": "Screening sensitivity does not constitute a diagnosis; incomplete domains are not negative."
+    },
+    {
+      "claim_id": "CLM-05",
+      "text": "Perianastomotic pH decline settings (Low 0.25, Mod 0.20, High 0.15)",
+      "reference_id": "walshaw-2025-ph",
+      "design": "Proposed prototype simulation parameter",
+      "population": "Systematic review found no universal cutoff across heterogeneous studies",
+      "verification": "unverified_prototype_setting",
+      "published_vs_prototype": "Published review supports concept exploration without a universal cutoff; 0.25/0.20/0.15 are optional fictional simulation settings only.",
+      "limitations": "Disabled/unavailable by default; never label clinically validated."
+    },
+    {
+      "claim_id": "CLM-06",
+      "text": "Drain-fluid amylase as primary proposed local diagnostic biomarker",
+      "reference_id": "clark-2022-dfa",
+      "design": "Prospective cohort (n=62) and two-center study (n=120)",
+      "population": "Selected rectal / low anterior resection cohorts",
+      "verification": "verified_selected_cohorts_only",
+      "published_vs_prototype": "Published evidence is promising in selected rectal cohorts; AnastoSense does NOT convert optical RGB/clear readings into amylase U/L.",
+      "limitations": "Diverting ileostomy, colonic location, drain position, and POD timing alter interpretability; no universal cutoff."
+    },
+    {
+      "claim_id": "CLM-07",
+      "text": "Preoperative and postoperative L2 logistic regression demonstrations",
+      "reference_id": "surgend-2026-ml",
+      "design": "Synthetic data ML demonstration",
+      "population": "Synthetic generated cohort (not real patients)",
+      "verification": "synthetic_demo_only",
+      "published_vs_prototype": "Published paper studied real minimally invasive colorectal patients; AnastoSense ML models are trained exclusively on synthetic data.",
+      "limitations": "Synthetic evaluation metrics do not represent clinical diagnostic accuracy."
+    }
+  ]
+}

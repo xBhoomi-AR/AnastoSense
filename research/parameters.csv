@@ -1,0 +1,33 @@
+parameter,module,unit,category,source_type,notes
+age,prediction,years,demographic,manual_fictional,Patient age in years
+sex,prediction,category,demographic,manual_fictional,Male sex contributes +1 in adapted 7-item checklist
+bmi,prediction,kg/m2,anthropometric,derived_fictional,Derived from height_cm and weight_kg; >=25 contributes +1
+anastomotic_height_cm,prediction,cm,surgical,manual_fictional,<10 cm from anal verge contributes +1
+cardiac_disease,prediction,tri_state,comorbidity,manual_fictional,IHD CCF or treated arrhythmia contributes +1
+diabetes,prediction,tri_state,comorbidity,manual_fictional,Diabetes mellitus contributes +1
+intraop_complications,prediction,tri_state,intraoperative,manual_fictional,Bleeding >200 mL enterotomy or technical difficulty contributes +1
+transfusion_gt_2,prediction,tri_state,intraoperative,manual_fictional,Intraoperative RBC transfusion >2 units contributes +1
+drain_fluid_amylase,diagnosis,U/L,primary_biochemical,manual_or_simulated_assay,Primary proposed marker; never derived from raw RGB
+rgb_clear,diagnosis,raw_counts,secondary_optical,simulated_tcs34725,TCS34725 RGB and clear channel optical readout only
+optical_intensity_raw,diagnosis,raw_counts,secondary_optical,simulated_tcs34725,Optical baseline vs reaction intensity
+turbidity_relative,diagnosis,relative_unit,secondary_optical,simulated_sensor,Raw relative turbidity unless calibrated
+drain_weight_g,diagnosis,g,secondary_output,simulated_hx711,Measured separately from volume
+drain_volume_ml,diagnosis,mL,secondary_output,simulated_or_manual,Measured separately from weight
+perianastomotic_ph,diagnosis,pH,optional_disabled_default,optional_simulation,Disabled by default; no universal cutoff
+heart_rate_bpm,diagnosis,bpm,secondary_systemic,simulated_max30102,Simulated physiology only
+spo2_percent,diagnosis,%,secondary_systemic,simulated_max30102,Simulated physiology only
+temperature_c,diagnosis,C,secondary_systemic,simulated_temp_sensor,Simulated physiology only
+crp_mg_l,diagnosis,mg/L,laboratory,fictional_manual_lab,Serum C-reactive protein
+wbc_10e9_l,diagnosis,10^9/L,laboratory,fictional_manual_lab,White blood cell count
+neutrophils_10e9_l,diagnosis,10^9/L,laboratory,fictional_manual_lab,Absolute neutrophil count
+lymphocytes_10e9_l,diagnosis,10^9/L,laboratory,fictional_manual_lab,Absolute lymphocyte count
+monocytes_10e9_l,diagnosis,10^9/L,laboratory,fictional_manual_lab,Absolute monocyte count
+platelets_10e9_l,diagnosis,10^9/L,laboratory,fictional_manual_lab,Platelet count
+siri,diagnosis,10^9/L,derived_index,computed,neutrophils * monocytes / lymphocytes
+plr,diagnosis,ratio,derived_index,computed,platelets / lymphocytes
+nlr,diagnosis,ratio,derived_index,computed,neutrophils / lymphocytes
+pct_ng_ml,diagnosis,ng/mL,laboratory,fictional_manual_lab,Procalcitonin
+lactate_mmol_l,diagnosis,mmol/L,laboratory,fictional_manual_lab,Serum lactate
+creatinine_mg_dl,diagnosis,mg/dL,laboratory,fictional_manual_lab,Serum creatinine
+albumin_g_dl,diagnosis,g/dL,laboratory,fictional_manual_lab,Serum albumin
+hb_g_dl,diagnosis,g/dL,laboratory,fictional_manual_lab,Hemoglobin

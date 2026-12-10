@@ -1,0 +1,39 @@
+# Python & Environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local DB & Runtime Logs
+*.db
+*.sqlite
+*.sqlite3
+logs/
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment overrides
+.env
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Android Gradle cache, local SDK path, and build outputs
+android_app/.gradle/
+android_app/build/
+android_app/app/build/
+android_app/local.properties
+*.apk
+
+# ML training scratch logs
+catboost_info/

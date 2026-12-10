@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "description": "ESP32-compatible HTTP JSON packet contract for AnastoSense supervised mock hardware & Python simulator.",
+  "clinical_use": false,
+  "required_top_level": [
+    "schema_version",
+    "packet_id",
+    "case_id",
+    "device_id",
+    "timestamp",
+    "source",
+    "clinical_use",
+    "systemic",
+    "local",
+    "amylase",
+    "quality"
+  ],
+  "rules": {
+    "source_allowed": ["simulation", "mock_hardware"],
+    "clinical_use_must_be": false,
+    "unique_packet_id": "Idempotent deduplication on packet_id",
+    "null_handling": "Preserve nulls; never coerce missing values to 0 or normal",
+    "no_rgb_to_amylase": "RGB/clear values must never populate amylase.activity_u_l; assay_validated and calibration_verified remain false",
+    "reject_on": [
+      "malformed ISO-8601 timestamp",
+      "non-finite numbers (NaN, Inf, -Inf)",
+      "unsupported schema_version",
+      "case_id mismatch against registered device or unknown case",
+      "negative optical/weight/volume/amylase numbers"
+    ]
+  }
+}

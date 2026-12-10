@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "sample_packets": {
+    "stable_simulation": {
+      "schema_version": "1.0.0",
+      "packet_id": "PKT-SAMPLE-001",
+      "case_id": "CASE-A",
+      "device_id": "ESP32-SIM-01",
+      "timestamp": "2026-12-10T09:00:00+05:30",
+      "source": "simulation",
+      "clinical_use": false,
+      "systemic": {
+        "heart_rate_bpm": 76.0,
+        "spo2_percent": 98.0,
+        "temperature_c": 36.8,
+        "respiratory_rate_bpm": 15.0,
+        "systolic_bp_mmhg": 118.0,
+        "urine_output_ml_hr": 52.0
+      },
+      "local": {
+        "rgb": { "red": 1420.0, "green": 1510.0, "blue": 1280.0, "clear": 4210.0 },
+        "optical_intensity_raw": 4210.0,
+        "turbidity_relative": 0.13,
+        "drain_weight_g": 57.2,
+        "drain_volume_ml": 56.0,
+        "ph": null
+      },
+      "amylase": {
+        "activity_u_l": null,
+        "assay_validated": false,
+        "calibration_verified": false,
+        "status": "unavailable"
+      },
+      "quality": {
+        "systemic": "simulated",
+        "local": "simulated",
+        "amylase": "unavailable"
+      }
+    },
+    "optical_change_no_amylase": {
+      "schema_version": "1.0.0",
+      "packet_id": "PKT-SAMPLE-002",
+      "case_id": "CASE-F",
+      "device_id": "ESP32-SIM-01",
+      "timestamp": "2026-12-10T09:05:00+05:30",
+      "source": "simulation",
+      "clinical_use": false,
+      "systemic": {
+        "heart_rate_bpm": 82.0,
+        "spo2_percent": 97.5,
+        "temperature_c": 37.0
+      },
+      "local": {
+        "rgb": { "red": 1950.0, "green": 1120.0, "blue": 780.0, "clear": 2650.0 },
+        "optical_intensity_raw": 2650.0,
+        "turbidity_relative": 0.34,
+        "drain_weight_g": 88.4,
+        "drain_volume_ml": 86.0,
+        "ph": null
+      },
+      "amylase": {
+        "activity_u_l": null,
+        "assay_validated": false,
+        "calibration_verified": false,
+        "status": "mock_optical"
+      },
+      "quality": {
+        "systemic": "simulated",
+        "local": "simulated",
+        "amylase": "unavailable"
+      }
+    },
+    "no_drain_systemic_only": {
+      "schema_version": "1.0.0",
+      "packet_id": "PKT-SAMPLE-003",
+      "case_id": "CASE-D",
+      "device_id": "ESP32-SIM-02",
+      "timestamp": "2026-12-10T09:10:00+05:30",
+      "source": "simulation",
+      "clinical_use": false,
+      "systemic": {
+        "heart_rate_bpm": 84.0,
+        "spo2_percent": 97.0,
+        "temperature_c": 37.1
+      },
+      "local": {
+        "rgb": { "red": null, "green": null, "blue": null, "clear": null },
+        "optical_intensity_raw": null,
+        "turbidity_relative": null,
+        "drain_weight_g": null,
+        "drain_volume_ml": null,
+        "ph": null
+      },
+      "amylase": {
+        "activity_u_l": null,
+        "assay_validated": false,
+        "calibration_verified": false,
+        "status": "unavailable"
+      },
+      "quality": {
+        "systemic": "simulated",
+        "local": "not_applicable_no_drain",
+        "amylase": "unavailable"
+      }
+    }
+  }
+}

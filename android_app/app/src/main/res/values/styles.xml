@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AnastoSense" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#142536</item>
+        <item name="android:colorPrimaryDark">#142536</item>
+        <item name="android:colorAccent">#1C756F</item>
+        <item name="android:windowBackground">#FAF9F6</item>
+        <item name="android:statusBarColor">#142536</item>
+    </style>
+</resources>

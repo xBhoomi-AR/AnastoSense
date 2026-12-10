@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "scenarios": [
+    {"id": "stable", "label": "Stable Simulated Physiology & Optical Baseline", "expected_state": "green_stable_demo"},
+    {"id": "optical_change", "label": "Mock TCS34725 Optical Shift (Amylase Unavailable)", "expected_state": "amber_change_detected_demo"},
+    {"id": "turbidity_change", "label": "Relative Turbidity Elevation", "expected_state": "amber_change_detected_demo"},
+    {"id": "output_change", "label": "Increased Drain Output Volume/Weight", "expected_state": "green_stable_demo"},
+    {"id": "systemic_change", "label": "Simulated Tachycardia & Fever Signal", "expected_state": "amber_change_detected_demo"},
+    {"id": "combined_change", "label": "Combined Multi-Channel Synthetic Change", "expected_state": "red_high_concern_demo"},
+    {"id": "fictional_amylase_available", "label": "Fictional / Simulated Amylase Activity Stream", "expected_state": "red_high_concern_demo"},
+    {"id": "fictional_amylase_unavailable", "label": "Amylase Unavailable State", "expected_state": "green_stable_demo"},
+    {"id": "no_drain", "label": "No-Drain Systemic-Only Pathway", "expected_state": "amber_change_detected_demo"},
+    {"id": "disconnect", "label": "Simulated Sensor Disconnect (No Fabricated Readings)", "expected_state": "grey_insufficient"},
+    {"id": "stale", "label": "Stale Packet Timestamp (>120s old)", "expected_state": "green_stable_demo"},
+    {"id": "invalid_packet", "label": "Malformed Packet Rejection (HTTP 422)", "expected_state": "error_rejected"},
+    {"id": "reconnect", "label": "Device Reconnect Recovery", "expected_state": "green_stable_demo"}
+  ]
+}

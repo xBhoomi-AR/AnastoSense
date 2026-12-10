@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "data_source": "synthetic",
+  "clinical_use": false,
+  "disclosure": "Synthetic-data L2 logistic regression demonstrations only; do not blend with the 7-item checklist and do not interpret as clinical patient probabilities.",
+  "preoperative": {
+    "model_id": "preop_l2_logreg_synthetic_v1",
+    "target": "synthetic_al_event",
+    "numeric_features": ["age", "bmi", "albumin_g_dl", "hb_g_dl", "crp_mg_l"],
+    "categorical_features": [
+      "sex",
+      "smoking",
+      "diabetes",
+      "cardiac_disease",
+      "ckd",
+      "asa_grade",
+      "urgency",
+      "location",
+      "radiotherapy"
+    ]
+  },
+  "postoperative": {
+    "model_id": "postop_l2_logreg_synthetic_v1",
+    "target": "synthetic_al_event",
+    "numeric_features": [
+      "age",
+      "bmi",
+      "duration_min",
+      "pod",
+      "crp_mg_l",
+      "wbc_10e9_l",
+      "neutrophils_10e9_l",
+      "lymphocytes_10e9_l",
+      "monocytes_10e9_l",
+      "platelets_10e9_l",
+      "siri",
+      "plr",
+      "nlr",
+      "pct_ng_ml",
+      "lactate_mmol_l",
+      "creatinine_mg_dl",
+      "albumin_g_dl"
+    ],
+    "categorical_features": [
+      "sex",
+      "smoking",
+      "diabetes",
+      "cardiac_disease",
+      "ckd",
+      "asa_grade",
+      "urgency",
+      "actual_location",
+      "intraop_complications",
+      "transfusion_gt_2"
+    ]
+  }
+}
